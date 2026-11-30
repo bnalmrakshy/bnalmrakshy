@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import ItemArt from "@/components/ItemArt";
 import Icon from "@/components/Icons";
 import { useCart } from "@/components/Cart";
 import { sb, ar } from "@/lib/supabase";
@@ -35,7 +34,7 @@ export default function CartPage() {
     <main className="mx-auto max-w-lg lg:max-w-4xl px-5 lg:px-8 pt-5 pb-44 lg:grid lg:grid-cols-[1fr_22rem] lg:gap-8 lg:items-start">
       <div><h1 className="text-2xl font-black">السلة</h1>
         <ul className="mt-4 space-y-3">{cart.lines.map(l => (
-          <li key={l.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card"><ItemArt name={l.name} cat={l.category} size={52} /><span className="flex-1 min-w-0"><span className="block font-bold leading-6 truncate">{l.name}</span><span className="block text-sm text-roast num">{ar(l.price * l.qty)} ج</span></span>
+          <li key={l.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card"><span className="flex-1 min-w-0"><span className="block font-bold leading-6 truncate">{l.name}</span><span className="block text-sm text-roast num">{ar(l.price * l.qty)} ج</span></span>
             <div className="flex items-center gap-1 rounded-full bg-sand p-1" dir="ltr"><button onClick={() => cart.dec(l.id)} aria-label="نقص" className="w-8 h-8 rounded-full bg-white text-lg active:scale-90">−</button><span className="w-6 text-center font-black num">{ar(l.qty)}</span><button onClick={() => cart.add(l)} aria-label="زوّد" className="w-8 h-8 rounded-full bg-espresso text-cream text-lg active:scale-90">+</button></div></li>))}</ul>
         <Link href="/menu" className="inline-block mt-3 text-sm font-bold underline">+ ضيف أصناف</Link></div>
       <div className="mt-6 lg:mt-0 space-y-3">

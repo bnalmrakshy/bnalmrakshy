@@ -16,5 +16,5 @@ function Bar() {
 }
 export default function Page() {
   return <Gate need="staff">{() => (
-    <AdminProvider><main className="mx-auto max-w-4xl px-4 lg:px-8 pt-4 pb-8"><div className="flex items-center justify-between mb-3"><h1 className="text-xl font-black">طلبات التوصيل</h1><Link href="/pos" className="text-sm underline font-bold">شاشة الكاشير</Link></div><Bar /><Orders /></main></AdminProvider>)}</Gate>;
+    <AdminProvider><main className="mx-auto max-w-[100rem] px-4 lg:px-8 pt-4 pb-8"><div className="flex items-center justify-between mb-3"><h1 className="text-xl font-black">طلبات التوصيل</h1><Link href="/pos" className="text-sm underline font-bold">شاشة الكاشير</Link></div><Bar /><Orders /></main></AdminProvider>)}</Gate>;
 }

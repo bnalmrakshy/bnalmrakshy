@@ -95,8 +95,8 @@ function Pos({ me }: { me: Me }) {
   const memberBox = member ? <div className="rounded-2xl bg-espresso text-cream p-3 text-right"><div className="flex items-center justify-between"><div><p className="text-xs text-brass font-bold">عميل المراكشي</p><p className="font-black">{member.name}</p></div><button onClick={() => { setMember(null); setUsePts(false); }} className="text-xs underline text-cream/70">شيل</button></div>
     <p className="mt-1 text-sm num">رصيده {ar(member.balance)} نقطة = {ar(Math.floor(member.balance / member.rate))} ج</p>
     {maxDisc > 0 && <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={usePts} onChange={e => setUsePts(e.target.checked)} />العميل عايز يستبدل نقاطه (خصم {ar(maxDisc)} ج)</label>}</div>
-    : <button onClick={() => setScanning(true)} className="w-full border-2 border-dashed border-espresso/40 py-3 rounded-2xl font-bold active:scale-[.98] transition">امسح QR العميل</button>;
-  const chip = (a: boolean) => `shrink-0 px-4 py-2 rounded-full text-sm font-bold ${a ? "bg-espresso text-cream" : "bg-sand text-roast"}`;
+    : <button onClick={() => setScanning(true)} className="w-full border border-espresso py-3 font-semibold hover:bg-sand active:scale-[.98] transition">امسح كود حساب العميل</button>;
+  const chip = (a: boolean) => `shrink-0 px-4 py-2 rounded-lg text-sm font-semibold border ${a ? "bg-blue text-white border-blue" : "bg-white text-roast border-line hover:border-blue"}`;
   const banner = !online && <p role="alert" className="mb-3 rounded-xl bg-caramel text-white px-4 py-3 text-sm font-bold">مفيش اتصال بالإنترنت. تقدر تسجّل بيع كاش أوفلاين وهيتبعت لما النت يرجع.</p>;
   if (shift === undefined) return <main className="min-h-[60vh] grid place-items-center text-roast">لحظة...</main>;
   if (!shift) return (
@@ -110,48 +110,53 @@ function Pos({ me }: { me: Me }) {
         <button disabled={off} className={btn + " w-full py-3.5"}>{busy ? "لحظة..." : "افتح الشيفت"}</button></form>
       {msg && <p role="status" className="mt-4 text-caramel font-bold break-words">{msg}</p>}</main>);
   return (
-    <main className="mx-auto max-w-7xl px-4 lg:px-8 pt-4">
+    <main className="mx-auto max-w-[110rem] px-4 lg:px-8 pt-4">
       {banner}
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap"><p className="font-black">شيفت #{ar(shift.id)} · {me.display_name} <span className="text-xs text-roast font-normal">من {new Date(shift.opened_at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></p>
         <div className="flex items-center gap-4"><span className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold num">{M(stats.n)} فاتورة · {M(stats.sum)} ج</span>{queue.length > 0 && <span className="rounded-full bg-caramel text-white px-3 py-1.5 text-xs font-bold num">{M(queue.length)} مستني مزامنة</span>}<Link href="/delivery" className="text-sm underline font-bold">التوصيل</Link><button onClick={() => setClosing(true)} className="text-sm underline font-bold">قفل الشيفت</button></div></div>
       {msg && <p role="status" className="mb-3 rounded-xl bg-espresso text-cream px-4 py-3 text-sm font-bold break-words">{msg}</p>}
-      <div className="lg:grid lg:grid-cols-[1fr_24rem] lg:gap-6 lg:items-start">
+      <div className="lg:grid lg:grid-cols-[1fr_24rem] xl:grid-cols-[10.5rem_1fr_27rem] lg:gap-6 lg:items-start">
+        <nav className="hidden xl:block sticky top-20 border-t border-line" aria-label="الأقسام"><button onClick={() => setCat("")} className={`w-full text-right py-3 pr-3 border-b border-line text-sm font-semibold ${!cat ? "text-blue bg-blue-soft" : "text-roast hover:bg-sand"}`}>الكل</button>{cats.map(c => <button key={c} onClick={() => setCat(c)} className={`w-full text-right py-3 pr-3 border-b border-line text-sm font-semibold ${cat === c ? "text-blue bg-blue-soft" : "text-roast hover:bg-sand"}`}>{c}</button>)}</nav>
         <section>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="دوّر على صنف" />
-          <div className="flex gap-2 overflow-x-auto no-scrollbar mt-3"><button onClick={() => setCat("")} className={chip(!cat)}>الكل</button>{cats.map(c => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>)}</div>
-          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">{shown.map(i => (
-            <button key={i.id} disabled={!!inv} onClick={() => i.unit === "gram" ? openGram(i) : bump(i.id, 1)} className="relative rounded-2xl bg-sand/60 p-3 text-right min-h-[84px] active:scale-95 transition disabled:opacity-40">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar mt-3 xl:hidden"><button onClick={() => setCat("")} className={chip(!cat)}>الكل</button>{cats.map(c => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>)}</div>
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2 2xl:grid-cols-4 min-[1800px]:grid-cols-5">{shown.map(i => (
+            <button key={i.id} disabled={!!inv} onClick={() => i.unit === "gram" ? openGram(i) : bump(i.id, 1)} className="relative rounded-lg border border-line bg-white p-3 text-right min-h-[92px] hover:border-blue active:scale-95 transition disabled:opacity-40">
               <span className="block font-bold text-sm leading-5">{i.name}</span><span className="block mt-1 font-black num">{M(i.price)} ج{i.unit === "gram" && <span className="text-[11px] font-bold text-roast"> / {i.base_qty === 1000 ? "كجم" : KG(i.base_qty)}</span>}</span>{i.low && <span className="block text-[10px] font-bold text-caramel mt-0.5">قرب يخلص ({i.unit === "gram" ? KG(i.avail_g) : M(i.stock)})</span>}
-              {(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-espresso text-cream text-xs font-black grid place-items-center num">{ar(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id])}</span>}</button>))}</div>
+              {(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-blue text-white text-xs font-black grid place-items-center num">{ar(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id])}</span>}</button>))}</div>
           {items.length === 0 && <p className="mt-6 text-roast">مفيش أصناف. أضفها من المكتب.</p>}
         </section>
-        <aside className="mt-5 lg:mt-0 lg:sticky lg:top-20 rounded-3xl border border-line p-4 bg-white">
-          {inv ? <div className="text-center">
-            <p className="text-sm text-roast">فاتورة بـ</p><p className="text-4xl font-black num">{M(inv.total)} ج</p>
-            {member ? <div className="mt-3">{memberBox}<p className="mt-2 text-sm font-bold num">هيجمع {ar(earnPrev)} نقطة</p></div> : <><div className="bg-white p-3 inline-block mt-3 border border-line rounded-2xl"><QRCodeSVG value={`${location.origin}/checkin?t=${inv.token}`} size={190} /></div>
-            <p className="mt-2 text-xl font-black num" dir="ltr">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</p>
-            {st?.claimed_at ? <p role="status" className="mt-2 text-sm font-bold leading-7">{st.claimer?.display_name ?? "العميل"} مسح الكود{st.discount > 0 ? ` واستخدم نقاطه (خصم ${M(st.discount)} ج)` : ""}. جمع {ar(st.points_earned)} نقطة.</p>
-              : <p className="mt-2 text-sm text-roast">{left === 0 ? "الكود انتهى (تقدر تدفع عادي)." : "مستني العميل يمسح الكود..."}</p>}
-            {!st?.claimed_at && <button onClick={() => setScanning(true)} className="mt-3 w-full border-2 border-dashed border-espresso/40 py-2.5 rounded-2xl text-sm font-bold">أو امسح QR العميل</button>}</>}
-            <p className="mt-3 text-sm text-roast">المطلوب دفعه</p><p className="text-5xl font-black num">{M(due)} <span className="text-lg">ج</span></p>
-            <div className="mt-4 grid grid-cols-2 gap-2">{Object.entries(METHOD).map(([k, l]) => <button key={k} onClick={() => setMethod(k)} className={`py-3 rounded-xl font-bold ${method === k ? "bg-espresso text-cream" : "bg-sand text-roast"}`}>{l}</button>)}</div>
-            {method === "credit" && <div className="mt-3 space-y-2 text-right"><select value={cust} onChange={e => setCust(e.target.value)} className="w-full"><option value="">اختار العميل</option>{custs.map(c => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : ""}</option>)}</select>
-              <div className="flex gap-2"><input placeholder="عميل جديد" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} /><input placeholder="موبايل" value={nc.phone} onChange={e => setNc({ ...nc, phone: e.target.value })} /><button onClick={addCust} className={btn}>+</button></div></div>}
-            <button disabled={off} onClick={pay} className={btn + " w-full mt-4 py-4 text-lg"}>{busy ? "لحظة..." : "تأكيد الدفع"}</button>
-            {!st?.claimed_at && <button onClick={cancel} disabled={off} className="mt-3 text-sm underline text-roast">إلغاء الفاتورة</button>}
+        <aside className="mt-5 lg:mt-0 lg:sticky lg:top-20 rounded-xl border border-line p-5 bg-white">
+          {inv ? <div>
+            <div className="flex items-baseline justify-between"><h2 className="font-display font-bold text-xl">الدفع</h2><span className="text-xs text-roast num">إجمالي الفاتورة {M(inv.total)} ج</span></div>
+            <div className="mt-4 rounded-lg bg-sand p-5 text-center"><p className="text-sm text-roast">المطلوب من العميل</p><p className="font-display text-5xl font-bold num">{M(due)} <span className="text-lg">ج</span></p></div>
+            <section className="mt-5 pt-5 border-t border-line"><h3 className="text-sm font-bold mb-2.5">العميل</h3>
+              {member ? <>{memberBox}<p className="mt-2 text-sm font-semibold text-blue num">هيكسب {ar(earnPrev)} نقطة</p></>
+                : st?.claimed_at ? <p role="status" className="text-sm font-semibold leading-7">{st.claimer?.display_name ?? "العميل"} مسح الكود{st.discount > 0 ? ` واستخدم نقاطه (خصم ${M(st.discount)} ج)` : ""}. كسب {ar(st.points_earned)} نقطة.</p>
+                : <>{memberBox}<details className="mt-3 text-sm"><summary className="cursor-pointer text-roast underline">أو خلّي العميل يمسح QR الفاتورة بنفسه</summary>
+                  <div className="mt-3 text-center"><div className="bg-white p-3 inline-block border border-line rounded-lg"><QRCodeSVG value={`${location.origin}/checkin?t=${inv.token}`} size={170} /></div>
+                    <p className="mt-2 text-lg font-bold num" dir="ltr">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</p><p className="text-xs text-roast">{left === 0 ? "الكود انتهى. تقدر تدفع عادي." : "مستني العميل يمسح الكود..."}</p></div></details></>}
+            </section>
+            <section className="mt-5 pt-5 border-t border-line"><h3 className="text-sm font-bold mb-2.5">طريقة الدفع</h3>
+              <div className="grid grid-cols-2 gap-2">{Object.entries(METHOD).map(([k, l]) => <button key={k} onClick={() => setMethod(k)} aria-pressed={method === k} className={`py-3 rounded-lg font-semibold border ${method === k ? "bg-blue text-white border-blue" : "bg-white text-roast border-line hover:border-blue"}`}>{l}</button>)}</div>
+              {method === "credit" && <div className="mt-3 space-y-2 text-right"><select value={cust} onChange={e => setCust(e.target.value)} className="w-full"><option value="">اختار العميل</option>{custs.map(c => <option key={c.id} value={c.id}>{c.name}{c.phone ? ` · ${c.phone}` : ""}</option>)}</select>
+                <div className="flex gap-2"><input placeholder="عميل جديد" value={nc.name} onChange={e => setNc({ ...nc, name: e.target.value })} /><input placeholder="موبايل" value={nc.phone} onChange={e => setNc({ ...nc, phone: e.target.value })} /><button onClick={addCust} className={btn}>+</button></div></div>}
+            </section>
+            <button disabled={off} onClick={pay} className={btn + " w-full mt-6 py-4 text-lg"}>{busy ? "لحظة..." : `تأكيد الدفع ${M(due)} ج`}</button>
+            {!st?.claimed_at && <button onClick={cancel} disabled={off} className="mt-3 w-full text-sm underline text-roast">إلغاء الفاتورة</button>}
           </div> : <div>
-            <h2 className="font-black">الفاتورة</h2>
-            {!hasAny ? <p className="mt-3 text-sm text-roast">اضغط على الأصناف عشان تضيفها.</p> : <ul className="mt-2 divide-y divide-line">{glines.map(x => (
-              <li key={x.key} className="py-2.5 flex items-center gap-2"><button onClick={() => openGram(byId(x.id), x)} className="flex-1 text-right"><span className="block text-sm font-bold">{byId(x.id)?.name}</span><span className="block text-xs text-roast">{KG(x.g)}{x.edited ? ` · السعر اتعدّل (كان ${M(x.list)})` : ""} · اضغط للتعديل</span></button>
-                <span className="w-16 text-left num text-sm font-bold">{M(x.price)}</span><button onClick={() => setGlines(a => a.filter(y => y.key !== x.key))} aria-label="شيل" className="w-8 h-8 border border-espresso">×</button></li>))}{lines.map(i => (
-              <li key={i.id} className="py-2.5 flex items-center gap-2"><span className="flex-1 text-sm font-bold">{i.name}</span>
-                <div className="flex items-center gap-2" dir="ltr"><button onClick={() => bump(i.id, -1)} className="w-8 h-8 border border-espresso">−</button><span className="w-5 text-center num">{cart[i.id]}</span><button onClick={() => bump(i.id, 1)} className="w-8 h-8 bg-espresso text-cream">+</button></div>
+            <div className="flex items-center justify-between"><h2 className="font-display font-bold text-xl">الفاتورة</h2>{hasAny && <button onClick={() => clearCart()} className="text-sm underline text-roast">فضّي</button>}</div>
+            {!hasAny ? <p className="mt-4 rounded-lg border border-dashed border-line py-10 text-center text-sm text-roast leading-7">اضغط على أي صنف<br />عشان يتضاف هنا.</p> : <ul className="mt-3 divide-y divide-line">{glines.map(x => (
+              <li key={x.key} className="py-3 flex items-center gap-2"><button onClick={() => openGram(byId(x.id), x)} className="flex-1 text-right"><span className="block text-sm font-bold">{byId(x.id)?.name}</span><span className="block text-xs text-roast">{KG(x.g)}{x.edited ? ` · السعر اتعدّل (كان ${M(x.list)})` : ""} · اضغط للتعديل</span></button>
+                <span className="w-16 text-left num text-sm font-bold">{M(x.price)}</span><button onClick={() => setGlines(a => a.filter(y => y.key !== x.key))} aria-label="شيل" className="w-8 h-8 border border-line hover:border-espresso">×</button></li>))}{lines.map(i => (
+              <li key={i.id} className="py-3 flex items-center gap-2"><span className="flex-1 text-sm font-bold">{i.name}</span>
+                <div className="flex items-center gap-2" dir="ltr"><button onClick={() => bump(i.id, -1)} className="w-8 h-8 border border-line hover:border-espresso">−</button><span className="w-5 text-center num">{cart[i.id]}</span><button onClick={() => bump(i.id, 1)} className="w-8 h-8 bg-espresso text-cream">+</button></div>
                 <span className="w-16 text-left num text-sm">{M(i.price * cart[i.id])}</span></li>))}</ul>}
-            <div className="mt-3">{memberBox}</div><p className="mt-3 text-3xl font-black num">{M(total - memDisc)} <span className="text-base">ج</span>{memDisc > 0 && <span className="text-sm font-normal text-roast"> (بعد خصم {M(memDisc)})</span>}</p><p className="text-xs text-roast num">العميل يجمع {ar(earnPrev)} نقطة</p>
-            {!member && <div className="mt-3 flex items-center gap-2 text-sm"><span>مدة الكود:</span>{[1, 2, 5, 10].map(m => <button key={m} onClick={() => setMins(m)} className={`px-3 py-1.5 rounded-full border ${mins === m ? "bg-espresso text-cream border-espresso" : "border-roast/30"}`}>{ar(m)} د</button>)}</div>}
-            <button disabled={!hasAny || off} onClick={create} className={btn + " w-full mt-4 py-4 text-lg"}>{busy ? "لحظة..." : member ? "اعمل الفاتورة" : "اعمل الفاتورة (QR)"}</button>
-            {!online && <button disabled={!hasAny} onClick={saveOffline} className={btn + " w-full mt-2 py-3"}>سجّل بيع كاش (أوفلاين)</button>}
-            {hasAny && <button onClick={() => clearCart()} className="mt-2 text-sm underline text-roast">فضّي الفاتورة</button>}
+            <section className="mt-5 pt-5 border-t border-line"><h3 className="text-sm font-bold mb-1">العميل <span className="font-normal text-roast">(اختياري)</span></h3>{!member && <p className="text-xs text-roast mb-2.5 leading-5">لو عنده حساب في التطبيق، امسح كود حسابه عشان ياخد نقاطه.</p>}{memberBox}</section>
+            <section className="mt-5 pt-5 border-t border-line flex items-end justify-between"><div><p className="text-sm text-roast">الإجمالي</p>{memDisc > 0 && <p className="text-xs text-roast num">بعد خصم {M(memDisc)} ج</p>}{member && <p className="text-xs font-semibold text-blue num">هيكسب {ar(earnPrev)} نقطة</p>}</div><p className="font-display text-4xl font-bold num">{M(total - memDisc)} <span className="text-base">ج</span></p></section>
+            <button disabled={!hasAny || off} onClick={create} className={btn + " w-full mt-5 py-4 text-lg"}>{busy ? "لحظة..." : "المتابعة للدفع"}</button>
+            {!member && <details className="mt-3 text-sm"><summary className="cursor-pointer text-roast">إعدادات كود الفاتورة</summary><div className="mt-2 flex items-center gap-2"><span>مدة الكود:</span>{[1, 2, 5, 10].map(m => <button key={m} onClick={() => setMins(m)} className={`px-3 py-1.5 rounded-lg border ${mins === m ? "bg-blue text-white border-blue" : "border-line"}`}>{ar(m)} د</button>)}</div></details>}
+            {!online && <button disabled={!hasAny} onClick={saveOffline} className="w-full mt-3 py-3 border border-espresso font-semibold disabled:opacity-40">سجّل بيع كاش (أوفلاين)</button>}
           </div>}
         </aside>
       </div>

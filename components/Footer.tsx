@@ -6,11 +6,10 @@ export default function Footer() {
   const p = usePathname();
   if (!SOCIAL.facebook || ["/pos", "/office", "/admin", "/checkin", "/scan", "/code", "/login", "/register"].some(x => p.startsWith(x))) return null;
   return (
-    <footer className="mx-auto max-w-6xl px-5 lg:px-8 pt-8 pb-4">
-      <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-3xl bg-espresso text-cream p-5 active:scale-[.98] transition hover:shadow-lg">
-        <svg viewBox="0 0 24 24" width="46" height="46" fill="#FFFFFF" aria-hidden><path d={FB} /></svg>
-        <span className="flex-1"><span className="block font-black text-lg">تابعنا على فيسبوك</span><span className="block text-sm text-cream/60">أخبار وعروض المراكشي أول بأول</span></span>
-        <span className="text-xl" aria-hidden>←</span></a>
-      <p className="mt-4 text-center text-xs text-roast/60">المراكشي · <a href="/privacy" className="underline">الخصوصية</a></p>
+    <footer className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10 pt-10 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+        <p className="text-sm text-roast">المراكشي · <a href="/privacy" className="underline">الخصوصية</a></p>
+        <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 text-sm font-semibold hover:text-blue transition"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden><path d={FB} /></svg>تابعنا على فيسبوك</a>
+      </div>
     </footer>);
 }

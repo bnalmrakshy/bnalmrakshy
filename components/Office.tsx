@@ -6,12 +6,13 @@ import { sb, cairoToday } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/ctx";
 import { METHOD, M, KG, addDays, exportReport } from "@/lib/erp";
 import KgGInput from "@/components/KgGInput";
+import Icon from "@/components/Icons";
 const Msg = ({ t }: { t: string }) => (t ? <p role="status" className="mt-3 text-caramel font-bold text-sm">{t}</p> : null);
 const T = (t: string) => new Date(t).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" });
 
 export function ItemsPanel() {
   const [items, reload, err] = useData(() => sb.rpc("admin_items"), []);
-  const [q, setQ] = useState(""); const [msg, setMsg] = useState(""); const [edit, setEdit] = useState<Record<number, any>>({}); const [nw, setNw] = useState({ category: "", name: "", price: "", points: "" }); const [adj, setAdj] = useState<Record<number, number>>({}); const [un, setUn] = useState<Record<number, any>>({});
+  const [q, setQ] = useState(""); const [catF, setCatF] = useState(""); const [open, setOpen] = useState<number | null>(null); const [msg, setMsg] = useState(""); const [edit, setEdit] = useState<Record<number, any>>({}); const [nw, setNw] = useState({ category: "", name: "", price: "", points: "" }); const [adj, setAdj] = useState<Record<number, number>>({}); const [un, setUn] = useState<Record<number, any>>({});
   const all = items as any[]; const bases = all.filter(i => i.unit === "gram" && !i.base_item); const byId = (id: number) => all.find(i => i.id === id);
   // التكلفة بتتعرض للكيلو لأصناف الجرام (بتتخزّن للجرام)
   const dv = (i: any, k: string) => (k === "cost" && i.unit === "gram" ? +(Number(i.cost) * 1000).toFixed(2) : i[k]);
@@ -42,29 +43,37 @@ export function ItemsPanel() {
       <form onSubmit={add} className="grid grid-cols-2 md:grid-cols-5 gap-2 items-end"><input placeholder="القسم" value={nw.category} onChange={e => setNw({ ...nw, category: e.target.value })} /><input placeholder="الاسم" value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} />
         <input type="number" placeholder="السعر" value={nw.price} onChange={e => setNw({ ...nw, price: e.target.value })} /><input type="number" placeholder="نقاطه" value={nw.points} onChange={e => setNw({ ...nw, points: e.target.value })} /><button className={btn}>إضافة صنف</button></form>
       <Msg t={msg || err} /><input className="mt-4 w-full" placeholder="دوّر في الأصناف" value={q} onChange={e => setQ(e.target.value)} />
-      <ul className="mt-3 space-y-2">{all.filter(i => !q || i.name.includes(q) || i.category.includes(q)).map(i => { const derived = !!i.base_item, isG = i.unit === "gram" && !derived, base = derived ? byId(i.base_item) : null, u = un[i.id]; return (
-        <li key={i.id} className={card + (val(i, "active") ? "" : " opacity-50")}>
-          <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-3">{i.image_url ? <img src={i.image_url} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <span className="w-12 h-12 rounded-lg bg-sand" />}<div><p className="font-bold">{i.name} <span className="text-xs text-roast font-normal">{i.category}</span></p><label className="text-xs underline cursor-pointer font-bold">{i.image_url ? "غيّر الصورة" : "ضيف صورة"}<input type="file" accept="image/*" className="hidden" onChange={e => uploadImg(i, e.target.files?.[0])} /></label></div></div>
-            <div className="text-left">{isG && <p className="font-black num text-sm">{KG(i.stock)}</p>}{!derived && low(i) && <span className="text-xs font-bold text-caramel">المخزون واطي</span>}</div></div>
-          {derived && <p className="mt-2 text-xs rounded-lg bg-sand p-2.5 text-roast">بيخصم <b>{KG(i.base_qty)}</b> من مخزون «{base?.name ?? "؟"}». المتاح دلوقتي: <b>{KG(base?.stock ?? 0)}</b></p>}
-          <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-            <label>سعر البيع<input type="number" className="mt-1 w-full" value={val(i, "price")} onChange={e => set(i, "price", e.target.value)} /></label>
-            <label>النقاط<input type="number" className="mt-1 w-full" value={val(i, "points")} onChange={e => set(i, "points", e.target.value)} /></label>
-            {!derived && <label>{isG ? "التكلفة (للكيلو)" : "التكلفة"}<input type="number" className="mt-1 w-full" value={val(i, "cost")} onChange={e => set(i, "cost", e.target.value)} /></label>}
-            {!derived && !isG && <><label>المخزون<input type="number" className="mt-1 w-full" value={val(i, "stock")} onChange={e => set(i, "stock", e.target.value)} /></label><label>حد التنبيه<input type="number" className="mt-1 w-full" value={val(i, "min_stock")} onChange={e => set(i, "min_stock", e.target.value)} /></label></>}
-          </div>
-          {isG && <div className="mt-2 grid md:grid-cols-2 gap-3 text-xs">
-            <div><p className="font-bold mb-1">المخزون (اكتب الرصيد بالكيلو والجرام)</p><KgGInput value={+val(i, "stock")} onChange={g => set(i, "stock", g)} /></div>
-            <div><p className="font-bold mb-1">حد التنبيه</p><KgGInput value={+val(i, "min_stock")} onChange={g => set(i, "min_stock", g)} /></div>
-            <div className="md:col-span-2 rounded-xl bg-sand p-3"><p className="font-bold mb-1">إضافة أو خصم كمية صغيرة</p><div className="flex items-end gap-2"><KgGInput className="flex-1" value={adj[i.id] ?? 0} onChange={g => setAdj(a => ({ ...a, [i.id]: g }))} />
-              <button disabled={!adj[i.id]} onClick={() => bump(i, 1)} className={btn + " px-4"}>+ إضافة</button><button disabled={!adj[i.id]} onClick={() => bump(i, -1)} className="px-4 py-2.5 rounded-xl border border-espresso font-bold disabled:opacity-40">− خصم</button></div></div></div>}
-          <div className="mt-3 flex items-center gap-4"><label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={val(i, "active")} onChange={e => set(i, "active", e.target.checked)} />ظاهر</label><button onClick={() => save(i)} className={btn}>حفظ</button>
-            <button onClick={() => setUn(o => ({ ...o, [i.id]: u ? undefined : { mode: derived ? "linked" : isG ? "gram" : "piece", base: i.base_item ?? "", qty: i.base_qty } }))} className="mr-auto text-xs underline text-roast">الوحدة</button></div>
-          {u && <div className="mt-2 rounded-xl bg-sand p-3 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs items-end">
-            <label>النوع<select className="mt-1 w-full" value={u.mode} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, mode: e.target.value } }))}><option value="piece">قطعة</option><option value="gram">جرام (صنف أساسي)</option><option value="linked">مربوط بصنف جرام</option></select></label>
-            {u.mode === "linked" && <label>الصنف الأساسي<select className="mt-1 w-full" value={u.base} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, base: e.target.value } }))}><option value="">اختار</option>{bases.filter(b => b.id !== i.id).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
-            {u.mode !== "piece" && <label>{u.mode === "gram" ? "جرامات الوحدة المباعة (١ كجم = ١٠٠٠)" : "يخصم كام جرام"}<input type="number" className="mt-1 w-full" value={u.qty} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, qty: e.target.value } }))} /></label>}
-            <button onClick={() => saveUnit(i)} className={btn}>تطبيق</button></div>}
+      <div className="mt-4 flex gap-2 overflow-x-auto no-scrollbar">{["", ...Array.from(new Set(all.map(i => i.category)))].map(c => <button key={c || "all"} onClick={() => setCatF(c)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold border ${catF === c ? "bg-blue text-white border-blue" : "bg-white border-line text-roast"}`}>{c || "كل الأصناف"}</button>)}</div>
+      <ul className="mt-4 border-t border-line">{all.filter(i => (!catF || i.category === catF) && (!q || i.name.includes(q) || i.category.includes(q))).map(i => { const derived = !!i.base_item, isG = i.unit === "gram" && !derived, base = derived ? byId(i.base_item) : null, u = un[i.id], isOpen = open === i.id, lowI = !derived && low(i); return (
+        <li key={i.id} className={`border-b border-line ${val(i, "active") ? "" : "bg-sand/50"}`}>
+          <button onClick={() => setOpen(o => (o === i.id ? null : i.id))} aria-expanded={isOpen} className="w-full flex items-center gap-3 py-3 px-1 text-right hover:bg-white transition">
+            {i.image_url ? <img src={i.image_url} alt="" className="w-11 h-11 rounded-lg object-cover" /> : <span className="w-11 h-11 rounded-lg bg-sand shrink-0" />}
+            <span className="flex-1 min-w-0"><b className="block truncate">{i.name}</b><span className="block text-xs text-roast">{i.category}{derived ? " · مربوط بصنف الكيلو" : ""}</span></span>
+            <span className="hidden sm:block w-24 text-left font-bold num">{M(i.price)} ج</span>
+            <span className="hidden md:block w-40 text-left text-sm text-roast num">{derived ? `متاح ${KG(base?.stock ?? 0)}` : isG ? KG(i.stock) : `${M(i.stock)} قطعة`}</span>
+            <span className="w-20 text-left">{!i.active ? <span className="text-xs font-semibold rounded bg-sand px-2 py-1 text-roast">مخفي</span> : lowI ? <span className="text-xs font-semibold rounded bg-saffron/30 px-2 py-1 text-caramel">قرب يخلص</span> : null}</span>
+            <span className={`text-roast/60 transition-transform ${isOpen ? "-rotate-90" : "rotate-90"}`}><Icon name="chev" size={16} /></span></button>
+          {isOpen && <div className="mb-4 rounded-lg border border-line bg-white p-5 space-y-6">
+            <div className="flex items-center gap-4"><label className="text-xs font-semibold underline cursor-pointer">{i.image_url ? "غيّر الصورة" : "ضيف صورة"}<input type="file" accept="image/*" className="hidden" onChange={e => uploadImg(i, e.target.files?.[0])} /></label><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={val(i, "active")} onChange={e => set(i, "active", e.target.checked)} />ظاهر للعملاء</label></div>
+            {derived && <p className="text-sm rounded-lg bg-sand p-3 text-roast">الصنف ده بيخصم <b>{KG(i.base_qty)}</b> من مخزون «{base?.name ?? "؟"}». المتاح دلوقتي: <b>{KG(base?.stock ?? 0)}</b>. المخزون بيتعدّل من صنف الكيلو.</p>}
+            <div><h4 className="font-bold text-sm mb-3">السعر والنقاط</h4><div className="grid grid-cols-2 gap-3 max-w-md text-xs">
+              <label>سعر البيع (ج)<input type="number" className="mt-1 w-full" value={val(i, "price")} onChange={e => set(i, "price", e.target.value)} /></label>
+              <label>نقاط العميل<input type="number" className="mt-1 w-full" value={val(i, "points")} onChange={e => set(i, "points", e.target.value)} /></label></div></div>
+            {!derived && <div><h4 className="font-bold text-sm mb-3">التكلفة والمخزون</h4>
+              <div className="grid md:grid-cols-2 gap-4 max-w-2xl text-xs">
+                <label>{isG ? "تكلفة الكيلو (ج)" : "تكلفة القطعة (ج)"}<input type="number" className="mt-1 w-full" value={val(i, "cost")} onChange={e => set(i, "cost", e.target.value)} /></label><span />
+                {isG ? <><div><p className="font-semibold mb-1">الرصيد الحالي</p><KgGInput value={+val(i, "stock")} onChange={g => set(i, "stock", g)} /></div><div><p className="font-semibold mb-1">نبّهني لما يقل عن</p><KgGInput value={+val(i, "min_stock")} onChange={g => set(i, "min_stock", g)} /></div></>
+                  : <><label>الرصيد الحالي (قطعة)<input type="number" className="mt-1 w-full" value={val(i, "stock")} onChange={e => set(i, "stock", e.target.value)} /></label><label>نبّهني لما يقل عن<input type="number" className="mt-1 w-full" value={val(i, "min_stock")} onChange={e => set(i, "min_stock", e.target.value)} /></label></>}</div>
+              {isG && <div className="mt-4 max-w-2xl rounded-lg bg-sand p-4"><p className="font-semibold text-sm mb-2">وصلت كمية؟ أو اتخصمت؟ اكتبها هنا من غير ما تلمس الرصيد</p><div className="flex items-end gap-2 flex-wrap"><KgGInput className="flex-1 min-w-[12rem]" value={adj[i.id] ?? 0} onChange={g => setAdj(a => ({ ...a, [i.id]: g }))} />
+                <button disabled={!adj[i.id]} onClick={() => bump(i, 1)} className={btn + " px-4"}>+ إضافة</button><button disabled={!adj[i.id]} onClick={() => bump(i, -1)} className="px-4 py-2.5 border border-espresso font-semibold disabled:opacity-40">− خصم</button></div></div>}</div>}
+            <div className="flex items-center gap-4 pt-4 border-t border-line"><button onClick={() => save(i)} className={btn + " px-8"}>حفظ التعديلات</button>
+              <button onClick={() => setUn(o => ({ ...o, [i.id]: u ? undefined : { mode: derived ? "linked" : isG ? "gram" : "piece", base: i.base_item ?? "", qty: i.base_qty } }))} className="mr-auto text-sm underline text-roast">تغيير طريقة البيع (قطعة أو وزن)</button></div>
+            {u && <div className="rounded-lg bg-sand p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs items-end">
+              <label>بيتباع بـ<select className="mt-1 w-full" value={u.mode} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, mode: e.target.value } }))}><option value="piece">القطعة</option><option value="gram">الوزن (صنف أساسي بالجرام)</option><option value="linked">جزء من صنف وزن تاني</option></select></label>
+              {u.mode === "linked" && <label>الصنف الأساسي<select className="mt-1 w-full" value={u.base} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, base: e.target.value } }))}><option value="">اختار</option>{bases.filter(b => b.id !== i.id).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
+              {u.mode !== "piece" && <label>{u.mode === "gram" ? "جرامات الوحدة (١ كجم = ١٠٠٠)" : "بيخصم كام جرام"}<input type="number" className="mt-1 w-full" value={u.qty} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, qty: e.target.value } }))} /></label>}
+              <button onClick={() => saveUnit(i)} className={btn}>تطبيق</button></div>}
+          </div>}
         </li>); })}</ul>
     </section>);
 }
