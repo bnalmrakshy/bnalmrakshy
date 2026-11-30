@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { sb } from "@/lib/supabase";
-const SKIP = ["/pos", "/office", "/admin", "/scan", "/checkin", "/login", "/register", "/privacy", "/profile"];
+const SKIP = ["/pos", "/office", "/admin", "/scan", "/code", "/checkin", "/login", "/register", "/privacy", "/profile"];
 export default function LocationPrompt() {
   const p = usePathname(); const [show, setShow] = useState(false); const [areas, setAreas] = useState<{ id: number; name: string }[]>([]); const [area, setArea] = useState(""); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false);
   useEffect(() => {

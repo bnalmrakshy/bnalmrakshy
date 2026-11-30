@@ -25,7 +25,7 @@ export default function MenuAdmin() {
       {msg && <p role="status" className="mt-3 text-caramel font-semibold">{msg}</p>}
       <input className={inp + " w-full mt-6"} placeholder="دوّر في المنيو" value={q} onChange={e => setQ(e.target.value)} />
       <ul className="mt-2">{items.filter(i => !q || i.name.includes(q) || i.category.includes(q)).map(i => (
-        <li key={i.id} className={`py-3 border-b border-sand flex flex-wrap items-center gap-3 ${i.active ? "" : "opacity-50"}`}>
+        <li key={i.id} className={`py-3 border-b border-line flex flex-wrap items-center gap-3 ${i.active ? "" : "opacity-50"}`}>
           <div className="flex-1 min-w-[10rem]"><div className="font-bold text-sm">{i.name}</div><div className="text-xs text-roast/70">{i.category}</div></div>
           <label className="text-xs">سعر <input type="number" className={inp + " w-20"} value={i.price} onChange={e => edit(i.id, "price", +e.target.value)} /></label>
           <label className="text-xs">نقاط <input type="number" className={inp + " w-20"} value={i.points} onChange={e => edit(i.id, "points", +e.target.value)} /></label>

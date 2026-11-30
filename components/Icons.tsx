@@ -21,6 +21,8 @@ const P: Record<string, string> = {
   flame: "M12 3c.5 3 4 4.5 4 9a4 4 0 0 1-8 0c0-2 1-3.2 2-4.2.1 1.6 1 2 2 1.4-.8-2-1-4 0-6.2z",
   arrowup: "M12 19V5M6 11l6-6 6 6",
   arrowdown: "M12 5v14M6 13l6 6 6-6",
+  bag: "M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2",
+  chev: "M9 5l7 7-7 7",
   fb: "M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21z",
 };
 export default function Icon({ name, size = 24 }: { name: keyof typeof P; size?: number }) {

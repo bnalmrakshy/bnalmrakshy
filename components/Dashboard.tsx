@@ -18,7 +18,7 @@ const MET: [string, string][] = [["sales", "المبيعات"], ["profit", "ال
 const IT: [string, string][] = [["revenue", "الإيراد"], ["qty", "الكمية"], ["profit", "الربح"]];
 function Kpi({ l, v, p, cmp, money = true }: any) {
   const d = cmp && p != null ? dl(v, p) : null;
-  return <div className="rounded-xl border border-sand bg-white p-4"><p className="text-xs text-roast">{l}</p><p className="mt-1 text-2xl font-black num">{M(v)}{money && <span className="text-sm font-bold text-roast"> ج</span>}</p>
+  return <div className="rounded-xl border border-line bg-white p-4"><p className="text-xs text-roast">{l}</p><p className="mt-1 text-2xl font-black num">{M(v)}{money && <span className="text-sm font-bold text-roast"> ج</span>}</p>
     {d !== null && <p className={`text-xs mt-1 num ${d >= 0 ? "text-espresso" : "text-caramel"}`}>{d >= 0 ? "▲" : "▼"} {M(Math.abs(d))}٪ عن الفترة السابقة</p>}</div>;
 }
 const Box = ({ t, children, h = 256 }: { t: string; children: React.ReactNode; h?: number }) => <div className={card}><h3 className="font-black mb-3">{t}</h3><div dir="ltr" style={{ height: h }}>{children}</div></div>;
@@ -34,7 +34,7 @@ function Alerts() {
   a.cash_diffs.forEach((x: any) => rows.push(["فرق في الكاش", `${x.cashier_name} #${x.id}: ${M(x.diff)} ج`]));
   if (a.debtors.length) rows.push(["مديونيات العملاء", a.debtors.map((x: any) => `${x.name} (${M(x.balance)} ج)`).join("، ")]);
   if (a.stale > 0) rows.push(["فواتير قديمة مفتوحة", `${M(a.stale)} فاتورة`]);
-  if (!rows.length) return <div className="rounded-2xl border border-sand p-3 text-sm text-roast">مفيش تنبيهات. كله تمام.</div>;
+  if (!rows.length) return <div className="rounded-2xl border border-line p-3 text-sm text-roast">مفيش تنبيهات. كله تمام.</div>;
   return <div className="rounded-2xl border border-caramel p-4"><h3 className="font-black mb-2">تنبيهات ({M(rows.length)})</h3><ul className="space-y-1.5 text-sm">{rows.map(([t, v], i) => <li key={i}><b>{t}:</b> {v}</li>)}</ul></div>;
 }
 export default function Dashboard() {
@@ -72,7 +72,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi i={0} l="المبيعات" v={k.sales} p={pv.sales} cmp={cmp} /><Kpi i={1} l="الربح التقديري" v={k.profit} p={pv.profit} cmp={cmp} /><Kpi i={2} l="الفواتير" v={k.count} p={pv.count} cmp={cmp} money={false} /><Kpi i={3} l="متوسط الفاتورة" v={k.count ? k.sales / k.count : 0} p={pv.count ? pv.sales / pv.count : 0} cmp={cmp} />
         <Kpi i={4} l="عملاء التطبيق" v={k.customers} p={pv.customers} cmp={cmp} money={false} /><Kpi i={5} l="أعضاء جدد" v={k.members} p={pv.members} cmp={cmp} money={false} /><Kpi i={6} l="نقاط اتمنحت" v={k.issued} p={pv.issued} cmp={cmp} money={false} /><Kpi i={7} l="نقاط اتستبدلت" v={k.redeemed} p={pv.redeemed} cmp={cmp} money={false} /></div>
-      {!none && <div className="grid sm:grid-cols-3 gap-3 text-sm">{[["ساعة الذروة", pk.sales ? pk.k : "—"], ["أنشط يوم", bw.sales ? bw.k : "—"], ["أكتر صنف", d.items[0]?.name ?? "—"]].map(([l, v]) => <div key={l} className="rounded-2xl border border-sand p-3"><p className="text-xs text-roast">{l}</p><p className="font-black">{v}</p></div>)}</div>}
+      {!none && <div className="grid sm:grid-cols-3 gap-3 text-sm">{[["ساعة الذروة", pk.sales ? pk.k : "—"], ["أنشط يوم", bw.sales ? bw.k : "—"], ["أكتر صنف", d.items[0]?.name ?? "—"]].map(([l, v]) => <div key={l} className="rounded-2xl border border-line p-3"><p className="text-xs text-roast">{l}</p><p className="font-black">{v}</p></div>)}</div>}
       <div className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3"><h3 className="font-black">{lab} {single ? "على مدار اليوم (بالساعة)" : "يوم بيوم"}</h3>
           <div className="flex gap-1">{MET.map(([m, l]) => <button key={m} onClick={() => setMetric(m)} className={`px-3 py-1.5 rounded-full text-xs font-bold ${metric === m ? "bg-espresso text-cream" : "bg-white"}`}>{l}</button>)}</div></div>

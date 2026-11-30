@@ -23,6 +23,6 @@ export default function Journal() {
         <button disabled={!ok} className={btn + " w-full"}>سجّل القيد</button></form>
       <div className="space-y-4"><form onSubmit={doLock} className={card}><h3 className="font-black">إقفال فترة محاسبية</h3><p className="text-sm text-roast mt-1">{set?.accounting_locked_until ? `مقفول حتى ${set.accounting_locked_until}.` : "مفيش فترة مقفولة."} بعد الإقفال مفيش قيود بتتسجل بتاريخ قبله.</p>
         <div className="mt-3 flex gap-2"><input type="date" value={lock} onChange={e => setLock(e.target.value)} /><button disabled={!lock} className={btn}>قفل</button></div></form>
-        <div className={card}><h3 className="font-black mb-2">آخر القيود</h3><ul className="divide-y divide-sand text-sm">{(list as any[]).length === 0 ? <li className="text-roast">لا يوجد.</li> : (list as any[]).map(x => <li key={x.id} className="py-2 flex justify-between gap-3"><span>{x.entry_date} · {SRC[x.source] ?? x.source} · {x.memo}</span><b className="num">{M(x.amount)}</b></li>)}</ul></div></div>
+        <div className={card}><h3 className="font-black mb-2">آخر القيود</h3><ul className="divide-y divide-line text-sm">{(list as any[]).length === 0 ? <li className="text-roast">لا يوجد.</li> : (list as any[]).map(x => <li key={x.id} className="py-2 flex justify-between gap-3"><span>{x.entry_date} · {SRC[x.source] ?? x.source} · {x.memo}</span><b className="num">{M(x.amount)}</b></li>)}</ul></div></div>
       {msg && <p role="status" className="lg:col-span-2 text-caramel font-bold text-sm">{msg}</p>}</section>);
 }

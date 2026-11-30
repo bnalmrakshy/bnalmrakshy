@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { btn, card, useData } from "@/components/ui";
 import { sb } from "@/lib/supabase";
 const Msg = ({ t }: { t: string }) => (t ? <p role="status" className="mt-3 text-caramel font-bold text-sm">{t}</p> : null);
@@ -51,4 +51,17 @@ export function SystemSettings() {
       <div className={card}><h3 className="font-black">نسخة احتياطية</h3><p className="text-sm text-roast mt-1 leading-7">حمّل نسخة كاملة من بيانات المحل (JSON). اعملها بانتظام.</p><button onClick={backup} className={btn + " mt-3"}>تحميل نسخة احتياطية</button></div>
       <form onSubmit={radius} className={card}><h3 className="font-black">نطاق التوصيل بالمسافة</h3><p className="text-sm text-roast mt-1">الحالي: {s ? `${s.delivery_radius_km} كم` : "..."} (بيستخدم في تحليلات العملاء)</p><div className="mt-3 flex gap-2"><input type="number" step="0.5" min={1} max={50} placeholder="كم" value={km} onChange={e => setKm(e.target.value)} /><button className={btn}>حفظ</button></div></form>
       <div className={card + " lg:col-span-2 text-sm text-roast leading-7"}>نظام النقاط: كل {s?.points_per_egp ?? 10} نقط = ١ جنيه. {s?.accounting_locked_until ? `الحسابات مقفولة حتى ${s.accounting_locked_until}.` : "مفيش فترة محاسبية مقفولة."}</div><Msg t={msg} /></section>);
+}
+
+export function DeliverySettings() {
+  const [s, reload] = useData(() => sb.from("app_settings").select("delivery_open,delivery_from,delivery_to,delivery_eta_min").single(), null); const [f, setF] = useState<any>(null); const [msg, setMsg] = useState("");
+  useEffect(() => { if (s) setF({ open: s.delivery_open, from: String(s.delivery_from).slice(0, 5), to: String(s.delivery_to).slice(0, 5), eta: String(s.delivery_eta_min) }); }, [s]);
+  async function save(e: React.FormEvent) { e.preventDefault(); const r = await sb.rpc("admin_set_delivery", { p_open: f.open, p_from: f.from, p_to: f.to, p_eta: +f.eta }); setMsg(r.error ? "تعذّر الحفظ (الوقت المتوقع من ٥ لـ ٢٤٠ دقيقة)." : "اتحفظت إعدادات التوصيل."); reload(); }
+  if (!f) return <p className="text-roast">بنحمّل...</p>;
+  return (
+    <form onSubmit={save} className={card + " max-w-md space-y-4"}><h3 className="font-black">ساعات التوصيل</h3>
+      <label className="flex items-center gap-3 font-bold"><input type="checkbox" checked={f.open} onChange={e => setF({ ...f, open: e.target.checked })} />استقبال طلبات التوصيل شغّال</label>
+      <div className="grid grid-cols-2 gap-3"><label className="text-sm">من<input type="time" className="w-full" value={f.from} onChange={e => setF({ ...f, from: e.target.value })} /></label><label className="text-sm">إلى<input type="time" className="w-full" value={f.to} onChange={e => setF({ ...f, to: e.target.value })} /></label></div>
+      <label className="block text-sm">الوقت المتوقع للتوصيل (دقيقة)<input type="number" min={5} max={240} className="w-full" value={f.eta} onChange={e => setF({ ...f, eta: e.target.value })} /></label>
+      <p className="text-xs text-roast leading-6">لو الوقت بعد نص الليل (مثلًا من ١٨:٠٠ لـ ٠٢:٠٠) النظام بيحسبها صح. أطفي الاستقبال بالكامل بإلغاء التفعيل.</p><button className={btn + " w-full"}>حفظ</button>{msg && <p role="status" className="text-caramel font-bold text-sm">{msg}</p>}</form>);
 }

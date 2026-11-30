@@ -18,3 +18,10 @@ input[data-pw]{ background:#F3EEEA !important; border:0 !important; border-radiu
 @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .marquee{animation:marquee 45s linear infinite}.marquee:hover{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.marquee{animation:none}}
+
+/* الرئيسية */
+.hero-bg { background: radial-gradient(120% 90% at 100% 0%, rgba(176,123,82,.42) 0%, transparent 55%), radial-gradient(90% 80% at 0% 100%, rgba(74,47,32,.9) 0%, transparent 60%), #141414; }
+.live-dot { width:8px; height:8px; border-radius:9999px; background:#4ade80; box-shadow:0 0 0 0 rgba(74,222,128,.6); animation:pulse-dot 1.8s infinite; }
+@keyframes pulse-dot { 70% { box-shadow:0 0 0 8px rgba(74,222,128,0) } 100% { box-shadow:0 0 0 0 rgba(74,222,128,0) } }
+.tile-img::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(20,20,20,.78), rgba(20,20,20,.05) 60%); }
+@media (prefers-reduced-motion: reduce){ .live-dot{animation:none} }

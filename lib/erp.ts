@@ -29,3 +29,10 @@ export async function exportAnalytics(d: any) {
   const day = new Date().toISOString().slice(0, 10); X.writeFile(wb, `almarrakshi_analytics_${day}.xlsx`);
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" })); a.download = `almarrakshi_analytics_${day}.json`; a.click(); URL.revokeObjectURL(a.href);
 }
+
+// الجرامات: بنخزّن المخزون بالجرام ونعرضه "١ كجم و٢٥٠ جرام"
+export const toG = (kg: any, g: any) => Math.round((Number(kg) || 0) * 1000 + (Number(g) || 0));
+export const KG = (grams: any) => {
+  const n = Math.round(Number(grams ?? 0)), a = Math.abs(n), k = Math.floor(a / 1000), r = a % 1000, f = (x: number) => x.toLocaleString("ar-EG");
+  return (n < 0 ? "-" : "") + (k ? `${f(k)} كجم` : "") + (k && r ? " و" : "") + (r || !k ? `${f(r)} جرام` : "");
+};

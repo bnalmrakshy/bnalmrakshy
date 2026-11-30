@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import Icon from "@/components/Icons";
 import PasswordInput from "@/components/PasswordInput";
 import LocationCard from "@/components/LocationCard";
+import MemberQR from "@/components/MemberQR";
 import { sb, logout } from "@/lib/supabase";
 const MSG: Record<string, string> = { "too soon": "تقدر تغيّر اليوزر مرة كل ٧ أيام.", taken: "اليوزر ده مستخدم.", "bad username": "اليوزر حروف إنجليزي وأرقام و _ فقط (٣ لـ ٢٠).", "bad name": "الاسم من ٢ لـ ٢٤ حرف." };
 function P({ me }: { me: Me }) {
@@ -48,7 +49,8 @@ function P({ me }: { me: Me }) {
           <input type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} /></label>
         <h1 className="mt-4 text-2xl font-black">{f.name || me.display_name}</h1><p className="text-roast text-sm" dir="ltr">@{f.user}</p>
       </div>
-      <form onSubmit={save} className="mt-8 rounded-3xl bg-sand/60 p-5 space-y-4">
+      {me.role === "member" && <div className="mt-6"><MemberQR id={me.id} compact /></div>}
+      <form onSubmit={save} className="mt-4 rounded-3xl bg-sand/60 p-5 space-y-4">
         <h2 className="font-black">بياناتك</h2>
         <label className={lab}>اسمك (تقدر تغيّره في أي وقت)<input className="mt-1.5 w-full text-base" value={f.name} maxLength={24} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label className={lab}>اليوزر {nextChange ? `(تقدر تغيّره بعد ${nextChange})` : "(مرة كل ٧ أيام)"}

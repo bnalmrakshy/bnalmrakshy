@@ -4,10 +4,12 @@ import Link from "next/link";
 import Gate, { Me } from "@/components/Gate";
 import Hub from "@/components/Hub";
 import Avatar from "@/components/Avatar";
-import Logo from "@/components/Logo";
+import Icon from "@/components/Icons";
 import { LEVELS } from "@/lib/config";
 import { sb, logout, ar } from "@/lib/supabase";
 type D = { earned: number; points: number; visits: number; rank: number | null };
+const Row = ({ href, icon, label, value }: { href: string; icon: any; label: string; value?: string }) => (
+  <Link href={href} className="flex items-center gap-3 px-4 py-4 border-b border-line last:border-0 active:bg-sand/60"><span className="w-10 h-10 rounded-full bg-sand grid place-items-center"><Icon name={icon} size={20} /></span><span className="flex-1 font-bold">{label}</span>{value && <span className="text-sm text-roast num">{value}</span>}<Icon name="chev" size={18} /></Link>);
 function Club({ me }: { me: Me }) {
   const [d, setD] = useState<D | null>(null); const [err, setErr] = useState(false);
   const load = useCallback(async () => {
@@ -21,19 +23,15 @@ function Club({ me }: { me: Me }) {
   if (!d) return <main className="min-h-[60vh] grid place-items-center text-roast">لحظة...</main>;
   const lvl = [...LEVELS].reverse().find(l => d.earned >= l.min)!; const nxt = LEVELS.find(l => l.min > d.earned);
   return (
-    <main className="mx-auto max-w-lg px-5 pt-5 pb-4 space-y-4">
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-espresso via-[#24160F] to-roast text-cream p-6">
-        <div className="absolute -left-8 -top-8 opacity-10"><Logo size={170} /></div>
-        <div className="relative flex items-center gap-4"><Link href="/profile" aria-label="تعديل حسابي"><span className="block rounded-full ring-4 ring-brass"><Avatar url={me.avatar_url} size={72} /></span></Link>
-          <div className="min-w-0"><h1 className="text-2xl font-black truncate">{me.display_name}</h1><p className="text-sm text-cream/70 mt-0.5">مستوى {lvl.n}</p></div></div>
-        <div className="relative mt-6 grid grid-cols-3 gap-2 text-center">{[["نقطة", d.points], ["زيارة", d.visits], ["ترتيبك", d.rank ?? "–"]].map(([l, n]) => <div key={l as string} className="rounded-2xl bg-white/10 py-3"><div className="text-2xl font-black num">{typeof n === "number" ? ar(n) : n}</div><div className="text-xs text-cream/70">{l}</div></div>)}</div>
-        <p className="relative mt-4 text-sm text-cream/80 num">رصيدك بيساوي <b className="text-white">{ar(Math.floor(d.points / 10))} جنيه</b></p>
-      </div>
-      {nxt && <div className="rounded-2xl bg-sand/60 p-4"><div className="flex justify-between text-sm font-bold"><span>{lvl.n}</span><span className="text-roast num">فاضل {ar(nxt.min - d.earned)} نقطة لـ{nxt.n}</span></div>
-        <div className="h-2 rounded-full bg-white mt-3 overflow-hidden"><div className="h-full bg-brass" style={{ width: `${Math.min(100, ((d.earned - lvl.min) / (nxt.min - lvl.min)) * 100)}%` }} /></div></div>}
-      <div className="grid grid-cols-2 gap-3"><Link href="/history" className="bg-espresso text-cream font-bold text-center py-4 active:scale-[.98]">محفظتي</Link><Link href="/profile" className="border border-espresso font-bold text-center py-4 active:scale-[.98]">تعديل حسابي</Link></div>
-      <Link href="/orders" className="block text-center border border-sand py-3 font-bold">طلباتي</Link>
-      <button onClick={logout} className="w-full text-sm text-roast py-2">تسجيل خروج</button>
+    <main className="mx-auto max-w-lg px-5 pt-5 pb-8 space-y-4">
+      <section className="rounded-2xl bg-espresso text-cream p-5 shadow-card">
+        <div className="flex items-center gap-4"><Link href="/profile" aria-label="تعديل حسابي"><span className="block rounded-full ring-2 ring-brass"><Avatar url={me.avatar_url} size={64} /></span></Link>
+          <div className="min-w-0 flex-1"><h1 className="text-xl font-black truncate">{me.display_name}</h1><p className="text-xs text-cream/60 mt-0.5 num" dir="ltr" style={{ textAlign: "right" }}>@{me.username} · #{me.id.slice(0, 6).toUpperCase()}</p></div><span className="text-xs font-black bg-white/10 rounded-full px-3 py-1.5">{lvl.n}</span></div>
+        {nxt && <div className="mt-4"><div className="h-1.5 rounded-full bg-white/15 overflow-hidden"><div className="h-full bg-brass" style={{ width: `${Math.min(100, ((d.earned - lvl.min) / (nxt.min - lvl.min)) * 100)}%` }} /></div><p className="mt-1.5 text-xs text-cream/60 num">فاضل {ar(nxt.min - d.earned)} نقطة لمستوى {nxt.n}</p></div>}
+      </section>
+      <div className="grid grid-cols-3 gap-3 text-center">{[["نقطة", d.points], ["زيارة", d.visits], ["ترتيبك", d.rank ?? "–"]].map(([l, n]) => <div key={l as string} className="rounded-2xl border border-line bg-white shadow-card py-3.5"><div className="text-2xl font-black num">{typeof n === "number" ? ar(n) : n}</div><div className="text-xs text-roast">{l}</div></div>)}</div>
+      <section className="rounded-2xl border border-line bg-white shadow-card overflow-hidden"><Row href="/history" icon="wallet" label="محفظتي" value={`${ar(Math.floor(d.points / 10))} جنيه`} /><Row href="/orders" icon="receipt" label="طلباتي" /><Row href="/leaderboard" icon="trophy" label="الدوري" value={d.rank ? `#${ar(d.rank)}` : ""} /><Row href="/profile" icon="user" label="تعديل حسابي وموقعي" /><Row href="/privacy" icon="doc" label="الخصوصية" /></section>
+      <button onClick={logout} className="w-full text-sm font-bold text-caramel py-3">تسجيل خروج</button>
     </main>);
 }
 export default function Page() { return <Gate>{me => me.role === "member" ? <Club me={me} /> : <Hub me={me} />}</Gate>; }

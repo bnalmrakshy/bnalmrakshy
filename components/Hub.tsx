@@ -21,7 +21,7 @@ export default function Hub({ me }: { me: Me }) {
         <Link href="/profile" className={btn + " border border-espresso"}>تعديل حسابي</Link></div>
       {admin && <section className="mt-10"><h2 className="text-xl font-black">أكتر العملاء تفاعلًا (آخر ٣٠ يوم)</h2>
         {err ? <p className="mt-3">تعذّر تحميل القايمة.</p> : top === null ? <p className="mt-3 text-roast/60">بنحمّل...</p> : top.length === 0 ? <p className="mt-3">لسه مفيش عملاء.</p> :
-          <ol className="mt-3">{top.map((t, i) => <li key={i} className="py-3 border-b border-sand flex items-center gap-3"><span className="w-6 num text-roast/50">{ar(i + 1)}</span><span className="flex-1 font-bold">{t.display_name}</span>
+          <ol className="mt-3">{top.map((t, i) => <li key={i} className="py-3 border-b border-line flex items-center gap-3"><span className="w-6 num text-roast/50">{ar(i + 1)}</span><span className="flex-1 font-bold">{t.display_name}</span>
             <span className="text-xs text-roast num">{ar(t.visits)} زيارة · {ar(t.spent)} ج</span></li>)}</ol>}</section>}
       <button onClick={logout} className="mt-10 text-sm underline text-roast">تسجيل خروج</button>
     </main>);

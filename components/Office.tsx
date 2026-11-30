@@ -1,35 +1,71 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useState } from "react";
 import { btn, card, useData } from "@/components/ui";
 import { sb, cairoToday } from "@/lib/supabase";
 import { useAdmin } from "@/components/admin/ctx";
-import { METHOD, M, addDays, exportReport } from "@/lib/erp";
+import { METHOD, M, KG, addDays, exportReport } from "@/lib/erp";
+import KgGInput from "@/components/KgGInput";
 const Msg = ({ t }: { t: string }) => (t ? <p role="status" className="mt-3 text-caramel font-bold text-sm">{t}</p> : null);
 const T = (t: string) => new Date(t).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" });
 
 export function ItemsPanel() {
   const [items, reload, err] = useData(() => sb.rpc("admin_items"), []);
-  const [q, setQ] = useState(""); const [msg, setMsg] = useState(""); const [edit, setEdit] = useState<Record<number, any>>({}); const [nw, setNw] = useState({ category: "", name: "", price: "", points: "" });
-  const val = (i: any, k: string) => edit[i.id]?.[k] ?? i[k]; const set = (i: any, k: string, v: any) => setEdit(e => ({ ...e, [i.id]: { ...e[i.id], [k]: v } }));
+  const [q, setQ] = useState(""); const [msg, setMsg] = useState(""); const [edit, setEdit] = useState<Record<number, any>>({}); const [nw, setNw] = useState({ category: "", name: "", price: "", points: "" }); const [adj, setAdj] = useState<Record<number, number>>({}); const [un, setUn] = useState<Record<number, any>>({});
+  const all = items as any[]; const bases = all.filter(i => i.unit === "gram" && !i.base_item); const byId = (id: number) => all.find(i => i.id === id);
+  // التكلفة بتتعرض للكيلو لأصناف الجرام (بتتخزّن للجرام)
+  const dv = (i: any, k: string) => (k === "cost" && i.unit === "gram" ? +(Number(i.cost) * 1000).toFixed(2) : i[k]);
+  const val = (i: any, k: string) => edit[i.id]?.[k] ?? dv(i, k); const set = (i: any, k: string, v: any) => setEdit(e => ({ ...e, [i.id]: { ...e[i.id], [k]: v } }));
   async function save(i: any) {
-    const a = await sb.rpc("admin_save_item", { iid: i.id, newprice: +val(i, "price"), newpoints: +val(i, "points"), newcost: +val(i, "cost"), isactive: val(i, "active"), newmin: +val(i, "min_stock") });
+    const derived = !!i.base_item; const cost = derived ? Number(i.cost) : i.unit === "gram" ? +(+val(i, "cost") / 1000).toFixed(4) : +val(i, "cost");
+    const a = await sb.rpc("admin_save_item", { iid: i.id, newprice: +val(i, "price"), newpoints: +val(i, "points"), newcost: cost, isactive: val(i, "active"), newmin: derived ? i.min_stock : Math.round(+val(i, "min_stock")) });
     if (a.error) return setMsg("تعذّر الحفظ (راجع الأرقام).");
-    if (+val(i, "stock") !== i.stock) { const b = await sb.rpc("adjust_stock", { p_item: i.id, p_qty: +val(i, "stock"), p_note: "تسوية يدوية" }); if (b.error) return setMsg("تعذّرت تسوية المخزون."); }
+    if (!derived && Math.round(+val(i, "stock")) !== i.stock) { const b = await sb.rpc("adjust_stock", { p_item: i.id, p_qty: Math.round(+val(i, "stock")), p_note: "تسوية يدوية" }); if (b.error) return setMsg("تعذّرت تسوية المخزون."); }
     setMsg("اتحفظ: " + i.name); setEdit(e => { const n = { ...e }; delete n[i.id]; return n; }); reload();
   }
+  async function bump(i: any, sign: 1 | -1) { const g = adj[i.id] ?? 0; if (!g) return; const r = await sb.rpc("add_stock", { p_item: i.id, p_delta: sign * g, p_note: sign > 0 ? "إضافة يدوية" : "خصم يدوي" }); if (r.error) return setMsg("تعذّر تعديل المخزون."); setAdj(a => ({ ...a, [i.id]: 0 })); setMsg(`${sign > 0 ? "اتضاف" : "اتخصم"} ${KG(g)} · ${i.name}`); reload(); }
+  async function saveUnit(i: any) { const u = un[i.id]; if (!u) return; const r = await sb.rpc("admin_set_unit", { iid: i.id, p_unit: u.mode === "piece" ? "piece" : "gram", p_base: u.mode === "linked" ? +u.base || null : null, p_qty: u.mode === "piece" ? 1 : Math.max(1, Math.round(+u.qty || 1)) }); if (r.error) return setMsg("تعذّر تغيير الوحدة (راجع الاختيارات)."); setUn(o => { const n = { ...o }; delete n[i.id]; return n; }); setMsg("اتغيّرت الوحدة: " + i.name); reload(); }
   async function add(e: React.FormEvent) { e.preventDefault(); const r = await sb.rpc("admin_add_item", { cat: nw.category, nm: nw.name, pr: +nw.price, pts: +nw.points }); if (r.error) return setMsg("تعذّرت الإضافة."); setNw({ category: "", name: "", price: "", points: "" }); setMsg("اتضاف. كمّل تكلفته ومخزونه من القايمة."); reload(); }
+  async function uploadImg(i: any, file?: File) {
+    if (!file) return; setMsg("");
+    try {
+      const bmp = await createImageBitmap(file); const c = document.createElement("canvas"); c.width = 640; c.height = 480; const sc = Math.max(640 / bmp.width, 480 / bmp.height); const w = bmp.width * sc, h = bmp.height * sc;
+      c.getContext("2d")!.drawImage(bmp, (640 - w) / 2, (480 - h) / 2, w, h);
+      const blob: Blob = await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("x")), "image/jpeg", .82));
+      const path = `${i.id}.jpg`; const up = await sb.storage.from("menu").upload(path, blob, { upsert: true, contentType: "image/jpeg" }); if (up.error) throw up.error;
+      const url = sb.storage.from("menu").getPublicUrl(path).data.publicUrl + "?v=" + Date.now(); const r = await sb.rpc("admin_set_item_image", { iid: i.id, url }); if (r.error) throw r.error; setMsg("اتحطت صورة " + i.name); reload();
+    } catch { setMsg("مقدرناش نرفع الصورة."); }
+  }
+  const low = (i: any) => i.stock < 0 || (i.min_stock > 0 && i.stock <= i.min_stock);
   return (
     <section>
       <form onSubmit={add} className="grid grid-cols-2 md:grid-cols-5 gap-2 items-end"><input placeholder="القسم" value={nw.category} onChange={e => setNw({ ...nw, category: e.target.value })} /><input placeholder="الاسم" value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} />
         <input type="number" placeholder="السعر" value={nw.price} onChange={e => setNw({ ...nw, price: e.target.value })} /><input type="number" placeholder="نقاطه" value={nw.points} onChange={e => setNw({ ...nw, points: e.target.value })} /><button className={btn}>إضافة صنف</button></form>
       <Msg t={msg || err} /><input className="mt-4 w-full" placeholder="دوّر في الأصناف" value={q} onChange={e => setQ(e.target.value)} />
-      <ul className="mt-3 space-y-2">{(items as any[]).filter(i => !q || i.name.includes(q) || i.category.includes(q)).map(i => (
+      <ul className="mt-3 space-y-2">{all.filter(i => !q || i.name.includes(q) || i.category.includes(q)).map(i => { const derived = !!i.base_item, isG = i.unit === "gram" && !derived, base = derived ? byId(i.base_item) : null, u = un[i.id]; return (
         <li key={i.id} className={card + (val(i, "active") ? "" : " opacity-50")}>
-          <div className="flex items-center justify-between"><p className="font-bold">{i.name} <span className="text-xs text-roast font-normal">{i.category}</span></p>{(i.stock < 0 || (i.min_stock > 0 && i.stock <= i.min_stock)) && <span className="text-xs font-bold text-caramel">المخزون واطي</span>}</div>
-          <div className="mt-2 grid grid-cols-2 md:grid-cols-6 gap-2 text-xs">
-            {[["price", "سعر البيع"], ["cost", "التكلفة"], ["points", "النقاط"], ["stock", "المخزون"], ["min_stock", "حد التنبيه"]].map(([k, l]) => <label key={k}>{l}<input type="number" className="mt-1 w-full" value={val(i, k)} onChange={e => set(i, k, e.target.value)} /></label>)}
-            <div className="flex items-end gap-3"><label className="flex items-center gap-1 pb-3"><input type="checkbox" checked={val(i, "active")} onChange={e => set(i, "active", e.target.checked)} />ظاهر</label><button onClick={() => save(i)} className={btn + " mb-1"}>حفظ</button></div></div>
-        </li>))}</ul>
+          <div className="flex items-center justify-between gap-2"><div className="flex items-center gap-3">{i.image_url ? <img src={i.image_url} alt="" className="w-12 h-12 rounded-lg object-cover" /> : <span className="w-12 h-12 rounded-lg bg-sand" />}<div><p className="font-bold">{i.name} <span className="text-xs text-roast font-normal">{i.category}</span></p><label className="text-xs underline cursor-pointer font-bold">{i.image_url ? "غيّر الصورة" : "ضيف صورة"}<input type="file" accept="image/*" className="hidden" onChange={e => uploadImg(i, e.target.files?.[0])} /></label></div></div>
+            <div className="text-left">{isG && <p className="font-black num text-sm">{KG(i.stock)}</p>}{!derived && low(i) && <span className="text-xs font-bold text-caramel">المخزون واطي</span>}</div></div>
+          {derived && <p className="mt-2 text-xs rounded-lg bg-sand p-2.5 text-roast">بيخصم <b>{KG(i.base_qty)}</b> من مخزون «{base?.name ?? "؟"}». المتاح دلوقتي: <b>{KG(base?.stock ?? 0)}</b></p>}
+          <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+            <label>سعر البيع<input type="number" className="mt-1 w-full" value={val(i, "price")} onChange={e => set(i, "price", e.target.value)} /></label>
+            <label>النقاط<input type="number" className="mt-1 w-full" value={val(i, "points")} onChange={e => set(i, "points", e.target.value)} /></label>
+            {!derived && <label>{isG ? "التكلفة (للكيلو)" : "التكلفة"}<input type="number" className="mt-1 w-full" value={val(i, "cost")} onChange={e => set(i, "cost", e.target.value)} /></label>}
+            {!derived && !isG && <><label>المخزون<input type="number" className="mt-1 w-full" value={val(i, "stock")} onChange={e => set(i, "stock", e.target.value)} /></label><label>حد التنبيه<input type="number" className="mt-1 w-full" value={val(i, "min_stock")} onChange={e => set(i, "min_stock", e.target.value)} /></label></>}
+          </div>
+          {isG && <div className="mt-2 grid md:grid-cols-2 gap-3 text-xs">
+            <div><p className="font-bold mb-1">المخزون (اكتب الرصيد بالكيلو والجرام)</p><KgGInput value={+val(i, "stock")} onChange={g => set(i, "stock", g)} /></div>
+            <div><p className="font-bold mb-1">حد التنبيه</p><KgGInput value={+val(i, "min_stock")} onChange={g => set(i, "min_stock", g)} /></div>
+            <div className="md:col-span-2 rounded-xl bg-sand p-3"><p className="font-bold mb-1">إضافة أو خصم كمية صغيرة</p><div className="flex items-end gap-2"><KgGInput className="flex-1" value={adj[i.id] ?? 0} onChange={g => setAdj(a => ({ ...a, [i.id]: g }))} />
+              <button disabled={!adj[i.id]} onClick={() => bump(i, 1)} className={btn + " px-4"}>+ إضافة</button><button disabled={!adj[i.id]} onClick={() => bump(i, -1)} className="px-4 py-2.5 rounded-xl border border-espresso font-bold disabled:opacity-40">− خصم</button></div></div></div>}
+          <div className="mt-3 flex items-center gap-4"><label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={val(i, "active")} onChange={e => set(i, "active", e.target.checked)} />ظاهر</label><button onClick={() => save(i)} className={btn}>حفظ</button>
+            <button onClick={() => setUn(o => ({ ...o, [i.id]: u ? undefined : { mode: derived ? "linked" : isG ? "gram" : "piece", base: i.base_item ?? "", qty: i.base_qty } }))} className="mr-auto text-xs underline text-roast">الوحدة</button></div>
+          {u && <div className="mt-2 rounded-xl bg-sand p-3 grid grid-cols-2 md:grid-cols-4 gap-2 text-xs items-end">
+            <label>النوع<select className="mt-1 w-full" value={u.mode} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, mode: e.target.value } }))}><option value="piece">قطعة</option><option value="gram">جرام (صنف أساسي)</option><option value="linked">مربوط بصنف جرام</option></select></label>
+            {u.mode === "linked" && <label>الصنف الأساسي<select className="mt-1 w-full" value={u.base} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, base: e.target.value } }))}><option value="">اختار</option>{bases.filter(b => b.id !== i.id).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
+            {u.mode !== "piece" && <label>{u.mode === "gram" ? "جرامات الوحدة المباعة (١ كجم = ١٠٠٠)" : "يخصم كام جرام"}<input type="number" className="mt-1 w-full" value={u.qty} onChange={e => setUn(o => ({ ...o, [i.id]: { ...u, qty: e.target.value } }))} /></label>}
+            <button onClick={() => saveUnit(i)} className={btn}>تطبيق</button></div>}
+        </li>); })}</ul>
     </section>);
 }
 
@@ -37,11 +73,11 @@ export function PurchasesPanel() {
   const [sup] = useData(() => sb.from("suppliers").select("id,name").order("name"), []); const [items] = useData(() => sb.rpc("admin_items"), []);
   const [accts] = useData(() => sb.from("accounts").select("id,name").order("id"), []);
   const [rec, reload] = useData(() => sb.from("purchases").select("id,kind,total,paid,created_at,suppliers(name)").order("id", { ascending: false }).limit(30), []);
-  const [f, setF] = useState({ kind: "purchase", supplier: "", paid: "", acct: "", note: "" }); const [lines, setLines] = useState<{ id: number; name: string; qty: number; cost: number }[]>([]); const [q, setQ] = useState(""); const [msg, setMsg] = useState("");
-  const total = lines.reduce((a, l) => a + l.qty * l.cost, 0); const hits = q ? (items as any[]).filter(i => i.name.includes(q)).slice(0, 6) : [];
+  const [f, setF] = useState({ kind: "purchase", supplier: "", paid: "", acct: "", note: "" }); const [lines, setLines] = useState<{ id: number; name: string; qty: number; cost: number; g?: boolean }[]>([]); const [q, setQ] = useState(""); const [msg, setMsg] = useState("");
+  const total = lines.reduce((a, l) => a + l.qty * l.cost, 0); const hits = q ? (items as any[]).filter(i => !i.base_item && i.name.includes(q)).slice(0, 6) : [];
   const upd = (id: number, k: "qty" | "cost", v: number) => setLines(ls => ls.map(l => l.id === id ? { ...l, [k]: v } : l));
   async function submit() {
-    const r = await sb.rpc("create_purchase", { p_kind: f.kind, p_supplier: +f.supplier, p_lines: lines.map(l => ({ id: l.id, qty: l.qty, cost: l.cost })), p_paid: +f.paid || 0, p_acct: f.acct ? +f.acct : null, p_note: f.note || null });
+    const r = await sb.rpc("create_purchase", { p_kind: f.kind, p_supplier: +f.supplier, p_lines: lines.map(l => l.g ? { id: l.id, qty: Math.max(1, Math.round(l.qty * 1000)), cost: +(l.cost / 1000).toFixed(4) } : { id: l.id, qty: l.qty, cost: l.cost }), p_paid: +f.paid || 0, p_acct: f.acct ? +f.acct : null, p_note: f.note || null });
     if (r.error) return setMsg("تعذّر الحفظ: " + (r.error.message.includes("supplier") ? "اختار المورد." : r.error.message.includes("payment") ? "اختار الحساب لو في مبلغ مدفوع." : r.error.message));
     setMsg(f.kind === "purchase" ? "اتسجلت فاتورة المشتريات وزاد المخزون." : "اتسجل المرتجع ونقص المخزون."); setLines([]); setF({ ...f, paid: "", note: "" }); reload();
   }
@@ -51,10 +87,10 @@ export function PurchasesPanel() {
       <div className="mt-3 grid md:grid-cols-2 gap-2"><select value={f.supplier} onChange={e => setF({ ...f, supplier: e.target.value })}><option value="">اختار المورد</option>{(sup as any[]).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
         <input placeholder="ملاحظة" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></div>
       <input className="mt-3 w-full" placeholder="ضيف صنف: اكتب جزء من الاسم" value={q} onChange={e => setQ(e.target.value)} />
-      {hits.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{hits.map((i: any) => <button key={i.id} onClick={() => { setLines(ls => ls.some(l => l.id === i.id) ? ls : [...ls, { id: i.id, name: i.name, qty: 1, cost: Number(i.cost) }]); setQ(""); }} className="px-3 py-2 rounded-xl bg-sand text-sm font-bold">+ {i.name}</button>)}</div>}
+      {hits.length > 0 && <div className="mt-2 flex flex-wrap gap-2">{hits.map((i: any) => <button key={i.id} onClick={() => { setLines(ls => ls.some(l => l.id === i.id) ? ls : [...ls, { id: i.id, name: i.name, qty: 1, cost: i.unit === "gram" ? +(Number(i.cost) * 1000).toFixed(2) : Number(i.cost), g: i.unit === "gram" }]); setQ(""); }} className="px-3 py-2 rounded-xl bg-sand text-sm font-bold">+ {i.name}</button>)}</div>}
       <ul className="mt-3 space-y-2">{lines.map(l => <li key={l.id} className={card + " flex flex-wrap items-center gap-2"}><span className="flex-1 min-w-[8rem] font-bold text-sm">{l.name}</span>
-        <label className="text-xs">الكمية<input type="number" min={1} className="w-20 block" value={l.qty} onChange={e => upd(l.id, "qty", +e.target.value)} /></label>
-        <label className="text-xs">سعر الوحدة<input type="number" min={0} className="w-24 block" value={l.cost} onChange={e => upd(l.id, "cost", +e.target.value)} /></label>
+        <label className="text-xs">{l.g ? "الكمية (كجم)" : "الكمية"}<input type="number" min={l.g ? 0.001 : 1} step={l.g ? 0.05 : 1} className="w-24 block" value={l.qty} onChange={e => upd(l.id, "qty", +e.target.value)} /></label>
+        <label className="text-xs">{l.g ? "سعر الكيلو" : "سعر الوحدة"}<input type="number" min={0} className="w-24 block" value={l.cost} onChange={e => upd(l.id, "cost", +e.target.value)} /></label>
         <button onClick={() => setLines(ls => ls.filter(x => x.id !== l.id))} className="underline text-caramel text-sm">شيل</button></li>)}</ul>
       <div className="mt-3 grid md:grid-cols-3 gap-2 items-end"><p className="font-black text-2xl num">{M(total)} ج</p>
         <label className="text-xs">المدفوع دلوقتي<input type="number" min={0} className="block w-full" value={f.paid} onChange={e => setF({ ...f, paid: e.target.value })} /></label>

@@ -16,7 +16,7 @@ export default function Insights() {
   return (
     <section className="space-y-4">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[["إجمالي الأعضاء", M(s.members)], ["شاركوا موقعهم", `${M(s.with_location)} (${M(pct)}٪)`], [`جوه ${M(s.radius)} كم من فرع`, M(s.in_radius)], ["مناطق مسجلة", M(s.by_area.length)]].map(([l, v]) =>
-        <div key={l} className="rounded-xl border border-sand bg-white p-4"><p className="text-xs text-roast">{l}</p><p className="mt-1 text-2xl font-black num">{v}</p></div>)}</div>
+        <div key={l} className="rounded-xl border border-line bg-white p-4"><p className="text-xs text-roast">{l}</p><p className="mt-1 text-2xl font-black num">{v}</p></div>)}</div>
       <div className="grid lg:grid-cols-3 gap-4"><Chart t="العملاء حسب المنطقة" data={s.by_area.map((x: any) => ({ name: x.name, n: +x.n }))} /><Chart t="أقرب فرع" data={s.by_branch.map((x: any) => ({ name: x.name, n: +x.n }))} /><Chart t="المسافة من أقرب فرع" data={s.buckets.map((x: any) => ({ name: x.bucket, n: +x.n }))} /></div>
       <div className={card}><h3 className="font-black">إضافة منطقة (للقايمة اللي العميل بيختار منها)</h3><form onSubmit={addArea} className="mt-2 flex gap-2"><input className="flex-1" placeholder="اسم المنطقة" value={name} onChange={e => setName(e.target.value)} /><button className={btn}>إضافة</button></form></div>
       <div className={card}><h3 className="font-black">تصدير بيانات التحليل</h3><p className="text-sm text-roast mt-1 leading-7">جداول جاهزة للتحليل (المبيعات والأصناف والأعضاء والنقاط) بأسماء مستعارة، من غير أسماء أو يوزرات، والموقع مقرّب.</p>

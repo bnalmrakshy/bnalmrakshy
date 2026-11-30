@@ -32,7 +32,7 @@ export default function CheckIn() {
     return (
       <main className="px-6 py-12 max-w-md mx-auto">
         <h1 className="text-3xl font-black">فاتورتك</h1>
-        <ul className="mt-6">{p.lines.map((l, i) => <li key={i} className="py-3 border-b border-sand flex justify-between"><span>{l.name} × {ar(l.qty)}</span><span className="num">{ar(l.price * l.qty)} ج</span></li>)}</ul>
+        <ul className="mt-6">{p.lines.map((l, i) => <li key={i} className="py-3 border-b border-line flex justify-between"><span>{l.name} × {ar(l.qty)}</span><span className="num">{ar(l.price * l.qty)} ج</span></li>)}</ul>
         <p className="mt-4 text-2xl font-black num">الإجمالي {ar(p.total)} ج</p>
         <button disabled={busy} onClick={() => claim(false)} className="mt-8 w-full bg-espresso text-cream font-bold py-4 disabled:opacity-50 active:scale-[.98]">سجّل الفاتورة وخد {ar(p.points)} نقطة</button>
         {disc > 0 && p.status !== "paid" && <button disabled={busy} onClick={() => claim(true)} className="mt-3 w-full border border-espresso font-bold py-4 disabled:opacity-50 active:scale-[.98]">استخدم {ar(disc * 10)} نقطة واخصم {ar(disc)} جنيه (رصيدك {ar(p.balance)} نقطة) وخد {ar(ifUse)} نقطة</button>}
