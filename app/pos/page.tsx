@@ -5,10 +5,11 @@ import { QRCodeSVG } from "qrcode.react";
 import Gate, { Me } from "@/components/Gate";
 import { btn } from "@/components/ui";
 import { sb, ar } from "@/lib/supabase";
-import { METHOD, M } from "@/lib/erp";
+import { METHOD, M, KG } from "@/lib/erp";
 import QrScanModal from "@/components/QrScanModal";
 import { QR_PREFIX } from "@/components/MemberQR";
-type It = { id: number; category: string; name: string; price: number; points: number; stock: number; low: boolean };
+type It = { id: number; category: string; name: string; price: number; points: number; stock: number; low: boolean; unit?: string; base_qty?: number; avail_g?: number };
+type GL = { key: number; id: number; g: number; price: number; list: number; edited: boolean };
 let syncing = false;
 type Inv = { id: string; token: string; total: number; points: number; expires_at: string };
 const ERR: Record<string, string> = { "no open shift": "افتح الشيفت الأول.", "invoice not open": "الفاتورة دي اتقفلت قبل كده.", "customer required": "اختار العميل للبيع الآجل.", forbidden: "مش مسموح.",
@@ -18,7 +19,7 @@ function Pos({ me }: { me: Me }) {
   const [shift, setShift] = useState<any>(undefined); const [items, setItems] = useState<It[]>([]); const [cart, setCart] = useState<Record<number, number>>({});
   const [q, setQ] = useState(""); const [cat, setCat] = useState(""); const [inv, setInv] = useState<Inv | null>(null); const [st, setSt] = useState<any>(null); const [left, setLeft] = useState(0);
   const [mins, setMins] = useState(2); const [method, setMethod] = useState("cash"); const [custs, setCusts] = useState<any[]>([]); const [cust, setCust] = useState(""); const [nc, setNc] = useState({ name: "", phone: "" });
-  const [member, setMember] = useState<any>(null); const [usePts, setUsePts] = useState(false); const [scanning, setScanning] = useState(false); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [openCash, setOpenCash] = useState(""); const [closing, setClosing] = useState(false); const [counted, setCounted] = useState("");
+  const [glines, setGlines] = useState<GL[]>([]); const [gm, setGm] = useState<{ i: It; g: string; p: string; edited: boolean; key?: number } | null>(null); const [member, setMember] = useState<any>(null); const [usePts, setUsePts] = useState(false); const [scanning, setScanning] = useState(false); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [openCash, setOpenCash] = useState(""); const [closing, setClosing] = useState(false); const [counted, setCounted] = useState("");
   const [branches, setBranches] = useState<{ id: number; name: string }[]>([]); const [branch, setBranch] = useState(""); const [online, setOnline] = useState(true); const [queue, setQueue] = useState<any[]>([]); const [stats, setStats] = useState({ n: 0, sum: 0 }); const [summary, setSummary] = useState<any>(null);
   useEffect(() => { const f = () => setOnline(navigator.onLine); f(); window.addEventListener("online", f); window.addEventListener("offline", f); return () => { window.removeEventListener("online", f); window.removeEventListener("offline", f); }; }, []);
   const loadStats = useCallback(async (sid: number) => { const r = await sb.from("invoices").select("paid_amount").eq("shift_id", sid).eq("status", "paid"); const rows = r.data ?? []; setStats({ n: rows.length, sum: rows.reduce((a: number, x: any) => a + x.paid_amount, 0) }); }, []);
@@ -36,7 +37,19 @@ function Pos({ me }: { me: Me }) {
   useEffect(() => { loadShift(); loadCusts(); sb.from("branches").select("id,name").eq("active", true).order("id").then(r => { setBranches(r.data ?? []); if (r.data?.length === 1) setBranch(String(r.data[0].id)); }); sb.rpc("pos_items").then(r => { if (r.error) { setMsg("تعذّر تحميل الأصناف، بنستخدم النسخة المحفوظة."); try { setItems(JSON.parse(localStorage.getItem("pos_items") ?? "[]")); } catch { /* ignore */ } } else { setItems(r.data ?? []); try { localStorage.setItem("pos_items", JSON.stringify(r.data ?? [])); } catch { /* ignore */ } } }); }, [loadShift, loadCusts]);
   useEffect(() => { if (!inv) return; const t = setInterval(async () => { const r = await sb.from("invoices").select("claimed_at,discount,total,points_earned,status,claimer:claimed_by(display_name)").eq("id", inv.id).single(); if (r.data) setSt(r.data); }, 2500); return () => clearInterval(t); }, [inv]);
   useEffect(() => { if (!inv) return; const t = setInterval(() => setLeft(Math.max(0, Math.round((+new Date(inv.expires_at) - Date.now()) / 1000))), 500); return () => clearInterval(t); }, [inv]);
-  const lines = items.filter(i => (cart[i.id] ?? 0) > 0); const total = lines.reduce((a, i) => a + i.price * cart[i.id], 0); const pts = lines.reduce((a, i) => a + i.points * cart[i.id], 0);
+  const lines = items.filter(i => (cart[i.id] ?? 0) > 0); const byId = (id: number) => items.find(x => x.id === id)!;
+  const gPts = (x: GL) => { const it = byId(x.id); return it ? Math.round((it.points * x.price) / it.price) : 0; };
+  const total = lines.reduce((a, i) => a + i.price * cart[i.id], 0) + glines.reduce((a, x) => a + x.price, 0); const pts = lines.reduce((a, i) => a + i.points * cart[i.id], 0) + glines.reduce((a, x) => a + gPts(x), 0); const hasAny = lines.length + glines.length > 0;
+  const clearCart = () => { setCart(() => ({})); setGlines([]); };
+  const listFor = (it: It, g: number) => Math.round((it.price * g) / (it.base_qty || 1));
+  function openGram(it: It, x?: GL) { const g = x ? x.g : it.base_qty || 1000; setGm({ i: it, g: String(g), p: String(x ? x.price : listFor(it, g)), edited: x ? x.edited : false, key: x?.key }); }
+  function setGrams(v: string) { setGm(m => m && { ...m, g: v, p: m.edited ? m.p : String(listFor(m.i, +v || 0)) }); }
+  function saveGram() {
+    if (!gm) return; const g = Math.round(+gm.g), price = Math.round(+gm.p), list = listFor(gm.i, g);
+    if (!(g >= 1 && g <= 50000) || !(price >= 1)) return setMsg("اكتب الجرامات والسعر صح.");
+    const row: GL = { key: gm.key ?? Date.now(), id: gm.i.id, g, price, list, edited: price !== list };
+    setGlines(a => gm.key ? a.map(x => x.key === gm.key ? row : x) : [...a, row]); setGm(null); setMsg("");
+  }
   const cats = Array.from(new Set(items.map(i => i.category))); const shown = items.filter(i => (!cat || i.category === cat) && (!q || i.name.includes(q)));
   const bump = (id: number, d: number) => setCart(c => ({ ...c, [id]: Math.max(0, Math.min(100, (c[id] ?? 0) + d)) }));
   const base = inv ? inv.total : total; const maxDisc = member ? Math.min(Math.floor(member.balance / member.rate), base) : 0; const memDisc = usePts ? maxDisc : 0; const earnPrev = member ? Math.floor(((inv ? inv.points : pts) * (base - memDisc)) / Math.max(1, base)) : pts;
@@ -53,13 +66,14 @@ function Pos({ me }: { me: Me }) {
     return () => clearTimeout(t);
   }, [online, queue, shift, loadStats]);
   function saveOffline() {
-    const s = { id: crypto.randomUUID(), lines: lines.map(i => ({ id: i.id, qty: cart[i.id] })), method: "cash", at: new Date().toISOString() }; const n = [...queue, s];
-    try { localStorage.setItem("pos_queue", JSON.stringify(n)); } catch { /* ignore */ } setQueue(n); setCart({}); setMsg(`اتحفظ البيع أوفلاين (${M(total)} ج) وهيتبعت أول ما النت يرجع.`);
+    const s = { id: crypto.randomUUID(), lines: payload(), method: "cash", at: new Date().toISOString() }; const n = [...queue, s];
+    try { localStorage.setItem("pos_queue", JSON.stringify(n)); } catch { /* ignore */ } setQueue(n); clearCart(); setMsg(`اتحفظ البيع أوفلاين (${M(total)} ج) وهيتبعت أول ما النت يرجع.`);
   }
   async function openShift(e: React.FormEvent) { e.preventDefault(); if (branches.length > 1 && !branch) return setMsg("اختار الفرع."); setBusy(true); const r = await sb.rpc("open_shift", { opening: +openCash || 0, p_branch: branch ? +branch : null }); setBusy(false); if (r.error) return setMsg(why(r.error.message)); setMsg(""); setSummary(null); await loadShift(); }
-  async function closeShift(e: React.FormEvent) { e.preventDefault(); setBusy(true); const r = await sb.rpc("close_shift", { counted: +counted || 0 }); setBusy(false); if (r.error) return setMsg(why(r.error.message)); setClosing(false); setShift(null); setInv(null); setCart({}); setMember(null); setSummary(r.data); setMsg(""); }
+  async function closeShift(e: React.FormEvent) { e.preventDefault(); setBusy(true); const r = await sb.rpc("close_shift", { counted: +counted || 0 }); setBusy(false); if (r.error) return setMsg(why(r.error.message)); setClosing(false); setShift(null); setInv(null); clearCart(); setMember(null); setSummary(r.data); setMsg(""); }
+  const payload = () => [...lines.map(i => ({ id: i.id, qty: cart[i.id] })), ...glines.map(x => (x.edited ? { id: x.id, grams: x.g, price: x.price } : { id: x.id, grams: x.g }))];
   async function create() {
-    setBusy(true); setMsg(""); const r = await sb.rpc("create_invoice", { lines: lines.map(i => ({ id: i.id, qty: cart[i.id] })), mins: member ? 10 : mins }); setBusy(false);
+    setBusy(true); setMsg(""); const r = await sb.rpc("create_invoice", { lines: payload(), mins: member ? 10 : mins }); setBusy(false);
     if (r.error) return setMsg(why(r.error.message)); setInv(r.data); setSt(null); setMethod("cash"); setCust("");
   }
   async function onScan(raw: string) {
@@ -74,7 +88,7 @@ function Pos({ me }: { me: Me }) {
       : await sb.rpc("pay_invoice", { inv_id: inv.id, method, cust: method === "credit" && cust ? +cust : null }); setBusy(false);
     if (r.error) { if (r.error.message.includes("invalid member")) { setMember(null); setUsePts(false); } return setMsg(why(r.error.message)); }
     setMsg(member ? `تم الدفع: ${M(r.data.paid)} ج (${METHOD[method]}) · ${r.data.member} كسب ${ar(r.data.earned)} نقطة، رصيده ${ar(r.data.balance)}` : `تم الدفع: ${M(r.data.paid)} ج (${METHOD[method]})`);
-    setInv(null); setSt(null); setCart({}); setMember(null); setUsePts(false); if (shift) loadStats(shift.id);
+    setInv(null); setSt(null); clearCart(); setMember(null); setUsePts(false); if (shift) loadStats(shift.id);
   }
   async function cancel() { if (!inv) return; const r = await sb.rpc("cancel_invoice", { inv_id: inv.id }); if (r.error) return setMsg(why(r.error.message)); setInv(null); setSt(null); setMember(null); setUsePts(false); setMsg("اتلغت الفاتورة."); }
   async function addCust() { if (!nc.name.trim()) return; const r = await sb.rpc("add_customer", { p_name: nc.name, p_phone: nc.phone || null }); if (r.error) return setMsg(why(r.error.message)); setNc({ name: "", phone: "" }); await loadCusts(); setCust(String(r.data)); }
@@ -106,9 +120,9 @@ function Pos({ me }: { me: Me }) {
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="دوّر على صنف" />
           <div className="flex gap-2 overflow-x-auto no-scrollbar mt-3"><button onClick={() => setCat("")} className={chip(!cat)}>الكل</button>{cats.map(c => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>)}</div>
           <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">{shown.map(i => (
-            <button key={i.id} disabled={!!inv} onClick={() => bump(i.id, 1)} className="relative rounded-2xl bg-sand/60 p-3 text-right min-h-[84px] active:scale-95 transition disabled:opacity-40">
-              <span className="block font-bold text-sm leading-5">{i.name}</span><span className="block mt-1 font-black num">{M(i.price)} ج</span>{i.low && <span className="block text-[10px] font-bold text-caramel mt-0.5">قرب يخلص ({M(i.stock)})</span>}
-              {(cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-espresso text-cream text-xs font-black grid place-items-center num">{ar(cart[i.id])}</span>}</button>))}</div>
+            <button key={i.id} disabled={!!inv} onClick={() => i.unit === "gram" ? openGram(i) : bump(i.id, 1)} className="relative rounded-2xl bg-sand/60 p-3 text-right min-h-[84px] active:scale-95 transition disabled:opacity-40">
+              <span className="block font-bold text-sm leading-5">{i.name}</span><span className="block mt-1 font-black num">{M(i.price)} ج{i.unit === "gram" && <span className="text-[11px] font-bold text-roast"> / {i.base_qty === 1000 ? "كجم" : KG(i.base_qty)}</span>}</span>{i.low && <span className="block text-[10px] font-bold text-caramel mt-0.5">قرب يخلص ({i.unit === "gram" ? KG(i.avail_g) : M(i.stock)})</span>}
+              {(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-espresso text-cream text-xs font-black grid place-items-center num">{ar(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id])}</span>}</button>))}</div>
           {items.length === 0 && <p className="mt-6 text-roast">مفيش أصناف. أضفها من المكتب.</p>}
         </section>
         <aside className="mt-5 lg:mt-0 lg:sticky lg:top-20 rounded-3xl border border-line p-4 bg-white">
@@ -127,18 +141,28 @@ function Pos({ me }: { me: Me }) {
             {!st?.claimed_at && <button onClick={cancel} disabled={off} className="mt-3 text-sm underline text-roast">إلغاء الفاتورة</button>}
           </div> : <div>
             <h2 className="font-black">الفاتورة</h2>
-            {lines.length === 0 ? <p className="mt-3 text-sm text-roast">اضغط على الأصناف عشان تضيفها.</p> : <ul className="mt-2 divide-y divide-line">{lines.map(i => (
+            {!hasAny ? <p className="mt-3 text-sm text-roast">اضغط على الأصناف عشان تضيفها.</p> : <ul className="mt-2 divide-y divide-line">{glines.map(x => (
+              <li key={x.key} className="py-2.5 flex items-center gap-2"><button onClick={() => openGram(byId(x.id), x)} className="flex-1 text-right"><span className="block text-sm font-bold">{byId(x.id)?.name}</span><span className="block text-xs text-roast">{KG(x.g)}{x.edited ? ` · السعر اتعدّل (كان ${M(x.list)})` : ""} · اضغط للتعديل</span></button>
+                <span className="w-16 text-left num text-sm font-bold">{M(x.price)}</span><button onClick={() => setGlines(a => a.filter(y => y.key !== x.key))} aria-label="شيل" className="w-8 h-8 border border-espresso">×</button></li>))}{lines.map(i => (
               <li key={i.id} className="py-2.5 flex items-center gap-2"><span className="flex-1 text-sm font-bold">{i.name}</span>
                 <div className="flex items-center gap-2" dir="ltr"><button onClick={() => bump(i.id, -1)} className="w-8 h-8 border border-espresso">−</button><span className="w-5 text-center num">{cart[i.id]}</span><button onClick={() => bump(i.id, 1)} className="w-8 h-8 bg-espresso text-cream">+</button></div>
                 <span className="w-16 text-left num text-sm">{M(i.price * cart[i.id])}</span></li>))}</ul>}
             <div className="mt-3">{memberBox}</div><p className="mt-3 text-3xl font-black num">{M(total - memDisc)} <span className="text-base">ج</span>{memDisc > 0 && <span className="text-sm font-normal text-roast"> (بعد خصم {M(memDisc)})</span>}</p><p className="text-xs text-roast num">العميل يجمع {ar(earnPrev)} نقطة</p>
             {!member && <div className="mt-3 flex items-center gap-2 text-sm"><span>مدة الكود:</span>{[1, 2, 5, 10].map(m => <button key={m} onClick={() => setMins(m)} className={`px-3 py-1.5 rounded-full border ${mins === m ? "bg-espresso text-cream border-espresso" : "border-roast/30"}`}>{ar(m)} د</button>)}</div>}
-            <button disabled={!lines.length || off} onClick={create} className={btn + " w-full mt-4 py-4 text-lg"}>{busy ? "لحظة..." : member ? "اعمل الفاتورة" : "اعمل الفاتورة (QR)"}</button>
-            {!online && <button disabled={!lines.length} onClick={saveOffline} className={btn + " w-full mt-2 py-3"}>سجّل بيع كاش (أوفلاين)</button>}
-            {lines.length > 0 && <button onClick={() => setCart({})} className="mt-2 text-sm underline text-roast">فضّي الفاتورة</button>}
+            <button disabled={!hasAny || off} onClick={create} className={btn + " w-full mt-4 py-4 text-lg"}>{busy ? "لحظة..." : member ? "اعمل الفاتورة" : "اعمل الفاتورة (QR)"}</button>
+            {!online && <button disabled={!hasAny} onClick={saveOffline} className={btn + " w-full mt-2 py-3"}>سجّل بيع كاش (أوفلاين)</button>}
+            {hasAny && <button onClick={() => clearCart()} className="mt-2 text-sm underline text-roast">فضّي الفاتورة</button>}
           </div>}
         </aside>
       </div>
+      {gm && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-end sm:place-items-center" role="dialog" aria-modal><div className="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+        <div><h2 className="text-xl font-black">{gm.i.name}</h2><p className="text-xs text-roast num">السعر {M(gm.i.price)} ج لكل {KG(gm.i.base_qty)}{gm.i.avail_g != null ? ` · المتاح ${KG(gm.i.avail_g)}` : ""}</p></div>
+        <div className="flex flex-wrap gap-2">{Array.from(new Set([100, 250, 500, 1000, gm.i.base_qty || 1000])).sort((a, b) => a - b).map(g => <button key={g} onClick={() => setGrams(String(g))} className={chip(+gm.g === g)}>{KG(g)}</button>)}</div>
+        <label className="block text-sm font-bold">الوزن بالجرام<input type="number" inputMode="numeric" min={1} className="mt-1.5 w-full text-lg" value={gm.g} onChange={e => setGrams(e.target.value)} />{+gm.g >= 1000 && <span className="text-xs text-roast font-normal">= {KG(+gm.g)}</span>}</label>
+        <label className="block text-sm font-bold">السعر اللي هتحاسب بيه (ج)<input type="number" inputMode="numeric" min={1} className="mt-1.5 w-full text-lg" value={gm.p} onChange={e => setGm({ ...gm, p: e.target.value, edited: true })} /></label>
+        {+gm.p !== listFor(gm.i, +gm.g || 0) && <p className="text-xs text-caramel font-bold num">السعر المحسوب {M(listFor(gm.i, +gm.g || 0))} ج، وأنت غيّرته. التعديل بيتسجل.<button onClick={() => setGm({ ...gm, p: String(listFor(gm.i, +gm.g || 0)), edited: false })} className="mr-2 underline">رجّعه</button></p>}
+        {msg && <p className="text-caramel text-sm font-bold">{msg}</p>}
+        <div className="flex gap-3"><button onClick={saveGram} className={btn + " flex-1 py-3.5"}>{gm.key ? "حفظ" : "إضافة للفاتورة"}</button><button onClick={() => { setGm(null); setMsg(""); }} className="flex-1 border border-espresso py-3.5 font-bold">إلغاء</button></div></div></div>}
       {scanning && <QrScanModal title="امسح كود العميل" hint="اطلب منه يفتح «كودي» في التطبيق" onResult={onScan} onClose={() => setScanning(false)} />}
       {closing && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-center p-6" role="dialog" aria-modal><form onSubmit={closeShift} className="bg-white p-6 w-full max-w-sm space-y-4 rounded-3xl">
         <h2 className="text-xl font-black">قفل الشيفت</h2>{inv && <p className="text-xs text-roast">فيه فاتورة مفتوحة، هتتلغي لو محدش مسحها.</p>}<label className="block text-sm font-bold">عدّ الكاش اللي في الدُرج واكتب المبلغ (ج)<input type="number" min={0} className="mt-1.5 w-full" value={counted} onChange={e => setCounted(e.target.value)} /></label>

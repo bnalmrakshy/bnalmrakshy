@@ -5,15 +5,16 @@ import Icon from "@/components/Icons";
 import Sk from "@/components/Skeleton";
 import Counter from "@/components/Counter";
 import { sb, ar } from "@/lib/supabase";
+import { KG } from "@/lib/erp";
 type Led = { id: number; delta: number; reason: string; created_at: string; invoice_id: string | null };
-type Inv = { id: string; total: number; discount: number; invoice_items: { name: string; qty: number; price: number }[] };
+type Inv = { id: string; total: number; discount: number; invoice_items: { name: string; qty: number; price: number; grams: number | null }[] };
 const LAB: Record<string, string> = { invoice: "كسبت نقاط من فاتورة", redeem: "استبدلت نقاط بخصم", invoice_refund: "اتسحبت نقاط (فاتورة اتسترجعت)", redeem_refund: "رجعتلك نقاط (فاتورة اتسترجعت)" };
 function W({ me }: { me: Me }) {
   const [led, setLed] = useState<Led[] | null>(null); const [inv, setInv] = useState<Record<string, Inv>>({}); const [menu, setMenu] = useState<{ name: string; price: number }[]>([]); const [err, setErr] = useState(false); const [tab, setTab] = useState("all"); const [open, setOpen] = useState("");
   useEffect(() => { (async () => {
     const [a, b, c] = await Promise.all([
       sb.from("points_ledger").select("id,delta,reason,created_at,invoice_id").eq("member_id", me.id).order("created_at", { ascending: false }).limit(150),
-      sb.from("invoices").select("id,total,discount,invoice_items(name,qty,price)").eq("claimed_by", me.id).limit(150), sb.from("menu_items").select("name,price")]);
+      sb.from("invoices").select("id,total,discount,invoice_items(name,qty,price,grams)").eq("claimed_by", me.id).limit(150), sb.from("menu_items").select("name,price")]);
     if (a.error || b.error) return setErr(true);
     setLed(a.data as any); setInv(Object.fromEntries((b.data as any[]).map(x => [x.id, x]))); setMenu(c.data ?? []);
   })(); }, [me.id]);
@@ -37,7 +38,7 @@ function W({ me }: { me: Me }) {
             <button onClick={() => setOpen(isOpen ? "" : String(x.id))} className="w-full flex items-center gap-3 p-4 text-right"><span className={`w-10 h-10 rounded-full grid place-items-center shrink-0 ${up ? "bg-espresso text-cream" : "bg-white text-roast"}`}><Icon name={up ? "arrowdown" : "arrowup"} size={18} /></span>
               <span className="flex-1 min-w-0"><span className="block font-bold text-sm">{LAB[x.reason] ?? "حركة"}</span><span className="block text-xs text-roast num">{new Date(x.created_at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" })}</span></span>
               <span className="font-black num shrink-0">{ar(Math.abs(x.delta))} <span className="text-xs">نقطة</span></span></button>
-            {isOpen && iv && <div className="px-4 pb-4 text-sm"><ul className="space-y-1">{iv.invoice_items.map((i, k) => <li key={k} className="flex justify-between"><span>{i.name} × {ar(i.qty)}</span><span className="num text-roast">{ar(i.price * i.qty)} ج</span></li>)}</ul>
+            {isOpen && iv && <div className="px-4 pb-4 text-sm"><ul className="space-y-1">{iv.invoice_items.map((i, k) => <li key={k} className="flex justify-between"><span>{i.name} {i.grams ? `· ${KG(i.grams)}` : `× ${ar(i.qty)}`}</span><span className="num text-roast">{ar(i.price * i.qty)} ج</span></li>)}</ul>
               <p className="mt-2 pt-2 border-t border-dashed border-roast/30 flex justify-between font-black num"><span>{iv.discount > 0 ? `بعد خصم ${ar(iv.discount)} ج` : "الإجمالي"}</span><span>{ar(iv.total - iv.discount)} ج</span></p></div>}
           </li>; })}</ul>}
     </main>);
