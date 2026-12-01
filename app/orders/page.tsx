@@ -11,7 +11,7 @@ const OPEN = ["new", "preparing", "on_way"];
 function Orders() {
   const cart = useCart(); const [rows, setRows] = useState<any[] | null>(null); const [msg, setMsg] = useState(""); const [eta, setEta] = useState(0);
   const load = useCallback(async () => {
-    const r = await sb.from("orders").select("id,order_no,status,total,fee,address,created_at,cancel_reason,courier,areas(name),order_items(item_id,name,qty,price)").order("created_at", { ascending: false }).limit(30);
+    const r = await sb.from("orders").select("id,order_no,status,total,fee,address,phone,note,created_at,cancel_reason,courier,areas(name),order_items(item_id,name,qty,price)").order("created_at", { ascending: false }).limit(30);
     if (r.error) return setMsg("تعذّر تحميل طلباتك."); setRows(r.data as any[]);
   }, []);
   useEffect(() => { load(); sb.rpc("delivery_status").then(r => r.data && setEta(r.data.eta)); const t = setInterval(load, 12000); return () => clearInterval(t); }, [load]);
@@ -25,7 +25,7 @@ function Orders() {
         {active.map(r => { const idx = STEPS.findIndex(s => s[0] === r.status);
           return <section key={r.id} className="mt-4 rounded-2xl border-2 border-espresso bg-white p-4 shadow-card"><div className="flex items-center justify-between"><b className="num">طلب #{ar(r.order_no)}</b><span className="text-xs font-black bg-espresso text-cream rounded-full px-3 py-1">{STEPS[idx][1]}</span></div>
             <div className="mt-4 grid grid-cols-4 gap-1.5">{STEPS.map(([k, l], i) => <div key={k} className="text-center"><div className={`h-1.5 rounded-full ${i <= idx ? "bg-espresso" : "bg-sand"}`} /><p className={`mt-1.5 text-[11px] ${i === idx ? "font-black" : "text-roast"}`}>{l}</p></div>)}</div>
-            <p className="mt-4 text-sm font-bold num">{eta ? `الوقت المتوقع: حوالي ${ar(eta)} دقيقة من وقت الطلب` : ""}</p>{r.courier && r.status === "on_way" && <p className="text-sm mt-1">الدليفري: <b>{r.courier}</b></p>}
+            <p className="mt-4 text-sm font-bold num">{eta ? `الوقت المتوقع: حوالي ${ar(eta)} دقيقة من وقت الطلب` : ""}</p><div className="mt-3 rounded-lg bg-sand p-3 text-sm space-y-1"><p>رقم التواصل: <b dir="ltr" className="num">{r.phone}</b></p>{r.note && <p>رسالتك: {r.note}</p>}</div>{r.courier && r.status === "on_way" && <p className="text-sm mt-1">الدليفري: <b>{r.courier}</b></p>}
             <p className="mt-3 text-sm text-roast">{r.order_items.map((i: any) => `${i.name} × ${ar(i.qty)}`).join("، ")}</p><p className="text-xs text-roast mt-1">{r.areas?.name} — {r.address}</p>
             <p className="mt-3 flex justify-between font-black num"><span>الإجمالي (دفع عند الاستلام)</span><span>{ar(r.total)} ج</span></p>
             <div className="mt-3 flex gap-4 text-sm">{PHONE && <a href={`tel:${PHONE}`} className="underline font-bold">اتصل بالمحل</a>}{r.status === "new" && <button onClick={() => cancel(r.id)} className="underline text-roast">إلغاء الطلب</button>}</div></section>; })}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icons";
 import { useCart } from "@/components/Cart";
 import { sb, ar } from "@/lib/supabase";
-const ERR: Record<string, string> = { "area not available": "التوصيل مش متاح للمنطقة دي.", "below minimum": "الطلب أقل من الحد الأدنى للمنطقة دي.", "bad contact": "اكتب العنوان بالتفصيل ورقم موبايل صحيح.", "too many open orders": "عندك ٣ طلبات شغّالة. استنى لحد ما يخلصوا.", "delivery closed": "التوصيل مقفول دلوقتي.", "bad item": "فيه صنف في السلة مبقاش متاح. شيله وجرّب." };
+const ERR: Record<string, string> = { "area not available": "التوصيل مش متاح للمنطقة دي.", "below minimum": "الطلب أقل من الحد الأدنى للمنطقة دي.", "bad contact": "اكتب العنوان بالتفصيل.", "bad phone": "اكتب رقم موبايل صحيح (مثلًا ٠١٠١٢٣٤٥٦٧٨) عشان الدليفري يتصل بيك.", "bad note": "الرسالة طويلة. اختصرها لـ ٥٠٠ حرف.", "too many open orders": "عندك ٣ طلبات شغّالة. استنى لحد ما يخلصوا.", "delivery closed": "التوصيل مقفول دلوقتي.", "bad item": "فيه صنف في السلة مبقاش متاح. شيله وجرّب." };
 export default function CartPage() {
   const cart = useCart(); const [areas, setAreas] = useState<any[] | null>(null); const [ds, setDs] = useState<any>(null); const [authed, setAuthed] = useState<boolean | null>(null);
   const [f, setF] = useState({ area: "", address: "", phone: "", note: "" }); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState<any>(null); const client = useRef("");
@@ -15,10 +15,14 @@ export default function CartPage() {
     sb.from("areas").select("id,name,delivery_fee,min_order").eq("delivery_enabled", true).eq("active", true).order("id").then(r => setAreas(r.data ?? []));
     sb.rpc("delivery_status").then(r => setDs(r.data));
   }, []);
+  const toEn = (v: string) => v.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const digits = toEn(f.phone).replace(/\D/g, ""); const phoneOk = /^(?:20|0)?1[0125]\d{8}$/.test(digits); const phoneNorm = "0" + digits.slice(-10);
+  const QUICK = ["من غير سكر", "سكر زيادة", "اتصل بيا قبل ما توصل", "سيبه عند الباب"];
+  const addQuick = (t: string) => setF(x => ({ ...x, note: x.note.includes(t) ? x.note : (x.note ? x.note + "، " : "") + t }));
   const area = areas?.find(a => String(a.id) === f.area); const fee = area?.delivery_fee ?? 0; const total = cart.total + fee;
   async function send() {
     setBusy(true); setMsg("");
-    const r = await sb.rpc("place_order", { p_lines: cart.lines.map(l => ({ id: l.id, qty: l.qty })), p_area: +f.area, p_address: f.address, p_phone: f.phone, p_note: f.note || null, p_client: client.current }); setBusy(false);
+    const r = await sb.rpc("place_order", { p_lines: cart.lines.map(l => ({ id: l.id, qty: l.qty })), p_area: +f.area, p_address: f.address, p_phone: phoneNorm, p_note: f.note.trim() || null, p_client: client.current }); setBusy(false);
     if (r.error) return setMsg(ERR[Object.keys(ERR).find(k => r.error!.message.includes(k)) ?? ""] ?? "حصلت مشكلة، جرّب تاني. لو اتكررت كلّمنا.");
     try { localStorage.setItem("ord_phone", f.phone); localStorage.setItem("ord_addr", f.address); localStorage.setItem("ord_area", f.area); } catch { /* ignore */ }
     cart.clear(); setDone(r.data);
@@ -29,7 +33,7 @@ export default function CartPage() {
       <div className="mt-8 space-y-3"><Link href="/orders" className="block bg-espresso text-cream font-black py-4">تابع طلبك</Link><Link href="/menu" className="block border border-line py-3.5 font-bold">رجوع للمنيو</Link></div></main>);
   if (cart.count === 0) return (
     <main className="mx-auto max-w-md px-5 pt-16 text-center"><div className="w-20 h-20 mx-auto rounded-full bg-sand grid place-items-center" aria-hidden><Icon name="bag" size={34} /></div><h1 className="mt-6 text-2xl font-black">السلة فاضية</h1><p className="mt-2 text-roast">اختار من المنيو وضيف اللي يعجبك.</p><Link href="/menu" className="inline-block mt-6 bg-espresso text-cream font-black px-8 py-3.5">المنيو</Link></main>);
-  const closed = ds && !ds.open; const can = authed && !closed && f.area && f.address.trim().length >= 5 && f.phone.replace(/\D/g, "").length >= 10 && (!area || cart.total >= area.min_order);
+  const closed = ds && !ds.open; const can = authed && !closed && f.area && f.address.trim().length >= 5 && phoneOk && (!area || cart.total >= area.min_order);
   return (
     <main className="mx-auto max-w-lg lg:max-w-4xl px-5 lg:px-8 pt-5 pb-44 lg:grid lg:grid-cols-[1fr_22rem] lg:gap-8 lg:items-start">
       <div><h1 className="text-2xl font-black">السلة</h1>
@@ -44,8 +48,12 @@ export default function CartPage() {
           {areas && areas.length === 0 ? <p className="text-sm text-roast">التوصيل لسه مش متاح لأي منطقة.</p> : <>
             <select value={f.area} onChange={e => setF({ ...f, area: e.target.value })} className="w-full"><option value="">اختار منطقتك</option>{areas?.map(a => <option key={a.id} value={a.id}>{a.name}{a.delivery_fee ? ` — توصيل ${a.delivery_fee} ج` : ""}</option>)}</select>
             <input placeholder="العنوان بالتفصيل (عمارة، دور، علامة مميزة)" value={f.address} onChange={e => setF({ ...f, address: e.target.value })} className="w-full" />
-            <input placeholder="رقم الموبايل" dir="ltr" inputMode="tel" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} className="w-full" style={{ textAlign: "right" }} />
-            <input placeholder="ملاحظات (اختياري)" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} className="w-full" /></>}</div>
+            <label className="block text-sm font-bold">رقم الموبايل للتواصل <span className="text-caramel">(مطلوب)</span>
+              <input placeholder="01012345678" dir="ltr" inputMode="tel" autoComplete="tel" value={f.phone} onChange={e => setF({ ...f, phone: toEn(e.target.value) })} aria-invalid={!!f.phone && !phoneOk} className="mt-1.5 w-full font-normal" style={{ textAlign: "right" }} />
+              {f.phone && !phoneOk ? <span role="alert" className="mt-1 block text-xs font-semibold text-caramel">الرقم مش صحيح. اكتب موبايل مصري من ١١ رقم يبدأ بـ ٠١٠ أو ٠١١ أو ٠١٢ أو ٠١٥.</span> : <span className="mt-1 block text-xs font-normal text-roast">الدليفري هيتصل بيك على الرقم ده لو احتاج.</span>}</label>
+            <label className="block text-sm font-bold">رسالة مع الطلب <span className="font-normal text-roast">(اختياري)</span>
+              <textarea rows={3} maxLength={500} placeholder="اكتب أي تفاصيل عن طلبك أو عن التوصيل" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} className="mt-1.5 w-full rounded-lg border border-line bg-white p-3 font-normal leading-7" />
+              <span className="mt-1.5 flex flex-wrap gap-1.5">{QUICK.map(t => <button type="button" key={t} onClick={() => addQuick(t)} className="px-3 py-1.5 rounded-lg border border-line bg-white text-xs font-semibold text-roast hover:border-blue active:scale-95 transition">+ {t}</button>)}</span></label></>}</div>
         <div className="rounded-2xl border border-line bg-white p-4 shadow-card text-sm space-y-1.5"><p className="flex justify-between"><span>الأصناف</span><b className="num">{ar(cart.total)} ج</b></p><p className="flex justify-between"><span>التوصيل</span><b className="num">{area ? `${ar(fee)} ج` : "—"}</b></p>
           <p className="flex justify-between text-lg font-black pt-2 border-t border-line"><span>الإجمالي</span><span className="num">{ar(total)} ج</span></p><p className="text-xs text-roast">الدفع عند الاستلام (كاش أو فيزا أو إنستاباي).{ds?.eta ? ` الوقت المتوقع ${ar(ds.eta)} دقيقة.` : ""}{area?.min_order ? ` أقل طلب ${ar(area.min_order)} ج.` : ""}</p></div>
         {msg && <p role="alert" className="text-caramel font-bold text-sm">{msg}</p>}</div>

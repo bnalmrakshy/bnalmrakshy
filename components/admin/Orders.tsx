@@ -45,7 +45,7 @@ export default function OrdersPanel() {
             <div className="mt-3 flex items-center justify-between gap-2"><p className="font-bold">{r.profiles?.display_name ?? "عميل"}</p>
               <span className="flex gap-1.5"><a href={`tel:${r.phone}`} className="px-3 py-1.5 rounded-lg bg-sand text-xs font-bold num" dir="ltr">{r.phone}</a><a href={wa(r.phone)} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-sand text-xs font-bold">واتساب</a></span></div>
             <p className="text-sm text-roast mt-1.5">{r.areas?.name} — {r.address}</p>{bn(r.branch_id) && branches.length > 1 && <p className="text-xs text-roast/70 mt-0.5">من فرع: {bn(r.branch_id)}</p>}
-            {r.note && <p className="mt-2 rounded-lg bg-sand p-2 text-xs">ملاحظة: {r.note}</p>}
+            {r.note && <div className="mt-3 rounded-lg border-r-4 border-blue bg-blue-soft p-3"><p className="text-xs font-bold text-blue">رسالة العميل</p><p className="mt-1 text-sm leading-6">{r.note}</p></div>}
             <ul className="mt-3 rounded-xl bg-sand/60 p-3 text-sm space-y-1">{r.order_items.map((i: any, k: number) => <li key={k} className="flex justify-between"><span>{i.name}</span><b className="num">× {M(i.qty)}</b></li>)}</ul>
             <p className="mt-2 font-black num">{M(r.total)} ج <span className="text-xs font-normal text-roast">(شامل توصيل {M(r.fee)}){r.payment_method ? ` · ${METHOD[r.payment_method]}` : ""}</span></p>
             {(r.status === "preparing" || r.status === "on_way") && <div className="mt-3 flex gap-2"><input className="flex-1" placeholder="اسم الدليفري" value={cour[r.id] ?? r.courier ?? ""} onChange={e => setCour(c => ({ ...c, [r.id]: e.target.value }))} onBlur={() => saveCourier(r)} /></div>}
