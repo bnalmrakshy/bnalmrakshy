@@ -124,7 +124,7 @@ function Pos({ me }: { me: Me }) {
         <button disabled={off} className={btn + " w-full py-3.5"}>{busy ? "لحظة..." : "افتح الشيفت"}</button></form>
       {msg && <p role="status" className="mt-4 text-caramel font-bold break-words">{msg}</p>}</main>);
   return (
-    <main className="mx-auto max-w-[110rem] px-4 lg:px-8 pt-4">
+    <main className="mx-auto max-w-[110rem] px-4 lg:px-8 pt-4 pb-28 lg:pb-8">
       {banner}
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap"><p className="font-black">شيفت #{ar(shift.id)} · {me.display_name} <span className="text-xs text-roast font-normal">من {new Date(shift.opened_at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></p>
         <div className="flex items-center gap-4"><span className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold num">{M(stats.n)} فاتورة · {M(stats.sum)} ج</span>{queue.length > 0 && <button onClick={() => setShowQ(true)} className="rounded-lg bg-caramel text-white px-3 py-1.5 text-xs font-bold num">{M(queue.length)} مستني مزامنة{queue.some(x => x.err) ? " · فيه مشكلة" : ""}</button>}<Link href="/delivery" className="text-sm underline font-bold">التوصيل</Link><button onClick={() => setClosing(true)} className="text-sm underline font-bold">قفل الشيفت</button></div></div>
@@ -140,7 +140,7 @@ function Pos({ me }: { me: Me }) {
               {(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-blue text-white text-xs font-black grid place-items-center num">{ar(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id])}</span>}</button>))}</div>
           {items.length === 0 && <p className="mt-6 text-roast">مفيش أصناف. أضفها من المكتب.</p>}
         </section>
-        <aside className="mt-5 lg:mt-0 lg:sticky lg:top-20 rounded-xl border border-line p-5 bg-white">
+        <aside id="pos-cart" className="mt-5 lg:mt-0 scroll-mt-20 lg:sticky lg:top-20 rounded-xl border border-line p-5 bg-white">
           {inv ? <div>
             <div className="flex items-baseline justify-between"><h2 className="font-display font-bold text-xl">الدفع</h2><span className="text-xs text-roast num">إجمالي الفاتورة {M(inv.total)} ج</span></div>
             <div className="mt-4 rounded-lg bg-sand p-5 text-center"><p className="text-sm text-roast">المطلوب من العميل</p><p className="font-display text-5xl font-bold num">{M(due)} <span className="text-lg">ج</span></p></div>
@@ -174,6 +174,9 @@ function Pos({ me }: { me: Me }) {
           </div>}
         </aside>
       </div>
+      <div className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-line px-4 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] flex items-center gap-3">
+        <div className="flex-1 min-w-0"><p className="text-xs text-roast num">{inv ? "فاتورة مفتوحة" : `${ar(lines.reduce((a, i) => a + cart[i.id], 0) + glines.length)} صنف`}</p><p className="font-display text-2xl font-bold num">{M(inv ? due : total - memDisc)} ج</p></div>
+        <button onClick={() => document.getElementById("pos-cart")?.scrollIntoView({ behavior: "smooth", block: "start" })} disabled={!inv && !hasAny} className={btn + " px-7 py-3.5"}>{inv ? "للدفع" : "افتح الفاتورة"}</button></div>
       {showQ && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-center p-4" role="dialog" aria-modal><div className="bg-white w-full max-w-lg rounded-xl p-5 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between"><h2 className="font-display font-bold text-xl">مبيعات مستنية المزامنة</h2><button onClick={() => setShowQ(false)} className="text-sm underline">إغلاق</button></div>
         <p className="mt-1 text-sm text-roast leading-6">دي مبيعات اتسجّلت وقت ما النت كان قاطع. بتتبعت لوحدها لما النت يرجع. لو واحدة فيها مشكلة هتلاقيها هنا.</p>

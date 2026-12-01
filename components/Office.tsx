@@ -106,7 +106,7 @@ export function PurchasesPanel() {
         <select value={f.acct} onChange={e => setF({ ...f, acct: e.target.value })}><option value="">من أي حساب؟</option>{(accts as any[]).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
       <p className="text-xs text-roast mt-2">اللي مش مدفوع بيتسجل على المورد كمستحق.</p>
       <button disabled={!lines.length} onClick={submit} className={btn + " w-full mt-3 py-3.5"}>سجّل</button><Msg t={msg} />
-      <h3 className="mt-8 font-black">آخر العمليات</h3><ul className="mt-2 space-y-2">{(rec as any[]).map(p => <li key={p.id} className={card + " flex justify-between text-sm"}><span>{p.kind === "purchase" ? "مشتريات" : "مرتجع"} · {p.suppliers?.name}</span><span className="num">{M(p.total)} ج · {T(p.created_at)}</span></li>)}</ul>
+      <h3 className="mt-8 font-black">آخر العمليات</h3><ul className="mt-2 space-y-2">{(rec as any[]).map(p => <li key={p.id} className={card + " flex justify-between gap-3 text-sm"}><span className="min-w-0">{p.kind === "purchase" ? "مشتريات" : "مرتجع"} · {p.suppliers?.name}</span><span className="num">{M(p.total)} ج · {T(p.created_at)}</span></li>)}</ul>
     </section>);
 }
 
@@ -118,8 +118,8 @@ export function PartiesPanel() {
   return (
     <section>
       <div className="flex gap-2">{[["customers", "العملاء"], ["suppliers", "الموردين"]].map(([k, l]) => <button key={k} onClick={() => setTab(k as any)} className={`flex-1 py-2.5 rounded-xl font-bold ${tab === k ? "bg-espresso text-cream" : "bg-sand text-roast"}`}>{l}</button>)}</div>
-      <form onSubmit={add} className="mt-3 grid grid-cols-3 gap-2"><input placeholder="الاسم" value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} /><input placeholder="الموبايل" value={nw.phone} onChange={e => setNw({ ...nw, phone: e.target.value })} /><button className={btn}>إضافة</button></form><Msg t={msg} />
-      <ul className="mt-4 space-y-2">{(rows as any[]).length === 0 ? <p className="text-roast">لسه مفيش.</p> : (rows as any[]).map(r => <li key={r.id} className={card + " flex justify-between items-center"}><span><b>{r.name}</b> <span className="text-xs text-roast">{r.phone}</span></span>
+      <form onSubmit={add} className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-2"><input placeholder="الاسم" value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} /><input placeholder="الموبايل" value={nw.phone} onChange={e => setNw({ ...nw, phone: e.target.value })} /><button className={btn}>إضافة</button></form><Msg t={msg} />
+      <ul className="mt-4 space-y-2">{(rows as any[]).length === 0 ? <p className="text-roast">لسه مفيش.</p> : (rows as any[]).map(r => <li key={r.id} className={card + " flex justify-between items-center gap-3"}><span className="min-w-0"><b>{r.name}</b> <span className="text-xs text-roast">{r.phone}</span></span>
         <span className={`font-black num ${Number(r.balance) !== 0 ? "text-caramel" : ""}`}>{tab === "customers" ? "عليه" : "له"} {M(r.balance)} ج</span></li>)}</ul>
     </section>);
 }

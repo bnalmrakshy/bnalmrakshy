@@ -26,3 +26,9 @@ input[type=checkbox], input[type=radio] { accent-color:#2B3CB8; width:1.1rem; he
 .live-dot { width:8px; height:8px; border-radius:9999px; background:#2f9e5b; box-shadow:0 0 0 0 rgba(47,158,91,.5); animation:pulse-dot 1.8s infinite; }
 @keyframes pulse-dot { 70% { box-shadow:0 0 0 8px rgba(47,158,91,0) } 100% { box-shadow:0 0 0 0 rgba(47,158,91,0) } }
 @media (prefers-reduced-motion: reduce){ .hero-in > *, .ticket { animation:none } .ticket { transform:none } .live-dot{animation:none} }
+
+/* موبايل: الحقول تتقلّص جوه الصفوف بدل ما تكسّرها، والنوافذ ماتزيدش عن الشاشة، والكلام الطويل بيلف */
+input, select, textarea { min-width:0; max-width:100%; }
+body { overflow-wrap:break-word; }
+[role=dialog] > div, [role=dialog] > form { max-height:92dvh; overflow-y:auto; }
+@media (max-width:1023px){ button, a[class*="underline"] { touch-action:manipulation; } }

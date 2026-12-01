@@ -43,7 +43,7 @@ export default function MembersAdmin({ meId, dev }: { meId: string; dev: boolean
   return (
     <div>
       
-      <div className="grid grid-cols-3 gap-4 mt-6">{stats.map(([l, n]) => <div key={l}><div className="text-2xl font-black num">{n == null ? "–" : ar(n)}</div><div className="text-xs text-roast/70">{l}</div></div>)}</div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">{stats.map(([l, n]) => <div key={l}><div className="text-2xl font-black num">{n == null ? "–" : ar(n)}</div><div className="text-xs text-roast/70">{l}</div></div>)}</div>
       <div className="flex gap-1 mt-8 overflow-x-auto">{T.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`px-4 py-2 font-bold border-b-2 whitespace-nowrap ${tab === k ? "border-brass" : "border-transparent text-roast/60"}`}>{l}</button>)}</div>
       {msg && <p role="status" className="mt-4 text-caramel font-semibold">{msg}</p>}
       {tab === "menu" && <MenuAdmin />}
@@ -67,9 +67,9 @@ export default function MembersAdmin({ meId, dev }: { meId: string; dev: boolean
                 <p className="text-roast/70">آخر زيارات: {det.length ? det.map(d => ar(d)).join(" · ") : "لسه مفيش"}</p>
                 {m.role !== "developer" && m.id !== meId && (m.role !== "admin" || dev) ? <div className="mt-3 flex flex-wrap items-center gap-4">
                   <select value={m.role} onChange={e => rpc("admin_set_role", { uid: m.id, r: e.target.value })} className={inp}><option value="member">عضو</option><option value="staff">موظف</option><option value="admin">أدمن</option></select>
-                  <button onClick={() => rpc("admin_set_suspended", { uid: m.id, s: !m.suspended })} className="underline">{m.suspended ? "إعادة تفعيل" : "إيقاف"}</button>
-                  <button onClick={() => setModal({ k: "pw", m })} className="underline">تغيير الباسورد</button>
-                  <button onClick={() => setModal({ k: "del", m })} className="underline text-caramel">حذف</button></div> : <p className="mt-2 text-roast/60">حسابات الأدمن محمية من التعديل هنا.</p>}
+                  <button onClick={() => rpc("admin_set_suspended", { uid: m.id, s: !m.suspended })} className="underline py-2">{m.suspended ? "إعادة تفعيل" : "إيقاف"}</button>
+                  <button onClick={() => setModal({ k: "pw", m })} className="underline py-2">تغيير الباسورد</button>
+                  <button onClick={() => setModal({ k: "del", m })} className="underline text-caramel py-2">حذف</button></div> : <p className="mt-2 text-roast/60">حسابات الأدمن محمية من التعديل هنا.</p>}
               </div>}
             </li>))}</ul>}</section>}
       {tab === "audit" && <ul className="mt-6 text-sm">{audit.length === 0 ? <p>السجل فاضي.</p> : audit.map(r => <li key={r.id} className="rounded-2xl bg-sand/60 p-4 mb-2">
