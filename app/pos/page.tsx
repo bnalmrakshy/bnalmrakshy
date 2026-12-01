@@ -25,7 +25,10 @@ function Pos({ me }: { me: Me }) {
   const loadStats = useCallback(async (sid: number) => { const r = await sb.from("invoices").select("paid_amount").eq("shift_id", sid).eq("status", "paid"); const rows = r.data ?? []; setStats({ n: rows.length, sum: rows.reduce((a: number, x: any) => a + x.paid_amount, 0) }); }, []);
   const loadShift = useCallback(async () => {
     const r = await sb.from("shifts").select("*").eq("cashier_id", me.id).is("closed_at", null).maybeSingle();
-    if (r.error) { setMsg("مشكلة في قراءة الشيفت: " + r.error.message); setShift(null); return; }
+    if (r.error) {
+      if (!navigator.onLine || /Failed to fetch|NetworkError/i.test(r.error.message)) { try { const c = JSON.parse(localStorage.getItem("pos_shift") ?? "null"); if (c && c.cashier_id === me.id) { setShift(c); setOnline(false); return; } } catch { /* ignore */ } setMsg("مفيش نت، ومفيش شيفت محفوظ على الجهاز. افتح الشيفت وانت أونلاين الأول."); setShift(null); return; }
+      setMsg("مشكلة في قراءة الشيفت: " + r.error.message); setShift(null); return; }
+    try { if (r.data) localStorage.setItem("pos_shift", JSON.stringify(r.data)); else localStorage.removeItem("pos_shift"); } catch { /* ignore */ }
     setShift(r.data ?? null);
     if (r.data) {
       loadStats(r.data.id);
@@ -54,26 +57,36 @@ function Pos({ me }: { me: Me }) {
   const bump = (id: number, d: number) => setCart(c => ({ ...c, [id]: Math.max(0, Math.min(100, (c[id] ?? 0) + d)) }));
   const base = inv ? inv.total : total; const maxDisc = member ? Math.min(Math.floor(member.balance / member.rate), base) : 0; const memDisc = usePts ? maxDisc : 0; const earnPrev = member ? Math.floor(((inv ? inv.points : pts) * (base - memDisc)) / Math.max(1, base)) : pts;
   const due = inv ? inv.total - (member ? memDisc : st?.discount ?? 0) : 0; const off = !online || busy;
-  useEffect(() => { try { setQueue(JSON.parse(localStorage.getItem("pos_queue") ?? "[]")); } catch { /* ignore */ } navigator.serviceWorker?.register("/pos-sw.js", { scope: "/pos" }).catch(() => {}); }, []);
+  useEffect(() => { try { setQueue(JSON.parse(localStorage.getItem("pos_queue") ?? "[]")); } catch { /* ignore */ } navigator.serviceWorker?.register("/pos-sw.js", { scope: "/pos" }).catch(() => {}); navigator.storage?.persist?.().catch(() => {}); }, []);
   useEffect(() => {
     if (!online || queue.length === 0 || !shift) return;
     const t = setTimeout(async () => {
       if (syncing) return; syncing = true; const left: any[] = [];
-      for (const s of queue) { const r = await sb.rpc("record_offline_sale", { p_client: s.id, p_lines: s.lines, p_method: s.method, p_paid_at: s.at }); if (r.error) left.push(s); }
+      let down = false;
+      for (const s of queue) {
+        if (s.err || down) { left.push(s); continue; }
+        const r = await sb.rpc("record_offline_sale", { p_client: s.id, p_lines: s.lines, p_method: s.method, p_paid_at: s.at });
+        if (r.error) { if (/Failed to fetch|NetworkError/i.test(r.error.message)) { down = true; setOnline(false); left.push(s); } else left.push({ ...s, err: r.error.message }); }
+      }
       syncing = false;
-      if (left.length !== queue.length) { try { localStorage.setItem("pos_queue", JSON.stringify(left)); } catch { /* ignore */ } setQueue(left); loadStats(shift.id); }
+      if (left.length !== queue.length || left.some(x => x.err && !queue.find(q => q.id === x.id)?.err)) { try { localStorage.setItem("pos_queue", JSON.stringify(left)); } catch { /* ignore */ } setQueue(left); loadStats(shift.id); }
     }, 1500);
     return () => clearTimeout(t);
   }, [online, queue, shift, loadStats]);
+  useEffect(() => { if (online) return; const t = setInterval(async () => { if (!navigator.onLine) return; const r = await sb.from("branches").select("id").limit(1); if (!r.error) { setOnline(true); loadShift(); } }, 8000); return () => clearInterval(t); }, [online, loadShift]);
+  const [showQ, setShowQ] = useState(false);
+  const saveQ = (n: any[]) => { try { localStorage.setItem("pos_queue", JSON.stringify(n)); } catch { /* ignore */ } setQueue(n); };
   function saveOffline() {
-    const s = { id: crypto.randomUUID(), lines: payload(), method: "cash", at: new Date().toISOString() }; const n = [...queue, s];
+    const s = { id: crypto.randomUUID(), lines: offlineLines(), method: "cash", at: new Date().toISOString(), total, desc: [...lines.map(i => `${i.name} × ${cart[i.id]}`), ...glines.map(x => `${byId(x.id)?.name} ${KG(x.g)}`)].join("، ") }; const n = [...queue, s];
     try { localStorage.setItem("pos_queue", JSON.stringify(n)); } catch { /* ignore */ } setQueue(n); clearCart(); setMsg(`اتحفظ البيع أوفلاين (${M(total)} ج) وهيتبعت أول ما النت يرجع.`);
   }
   async function openShift(e: React.FormEvent) { e.preventDefault(); if (branches.length > 1 && !branch) return setMsg("اختار الفرع."); setBusy(true); const r = await sb.rpc("open_shift", { opening: +openCash || 0, p_branch: branch ? +branch : null }); setBusy(false); if (r.error) return setMsg(why(r.error.message)); setMsg(""); setSummary(null); await loadShift(); }
   async function closeShift(e: React.FormEvent) { e.preventDefault(); setBusy(true); const r = await sb.rpc("close_shift", { counted: +counted || 0 }); setBusy(false); if (r.error) return setMsg(why(r.error.message)); setClosing(false); setShift(null); setInv(null); clearCart(); setMember(null); setSummary(r.data); setMsg(""); }
+  const offlineLines = () => [...lines.map(i => ({ id: i.id, qty: cart[i.id], offline_price: i.price })), ...glines.map(x => ({ id: x.id, grams: x.g, price: x.price }))];
   const payload = () => [...lines.map(i => ({ id: i.id, qty: cart[i.id] })), ...glines.map(x => (x.edited ? { id: x.id, grams: x.g, price: x.price } : { id: x.id, grams: x.g }))];
   async function create() {
     setBusy(true); setMsg(""); const r = await sb.rpc("create_invoice", { lines: payload(), mins: member ? 10 : mins }); setBusy(false);
+    if (r.error && /Failed to fetch|NetworkError/i.test(r.error.message)) { setOnline(false); return setMsg("النت قطع. تقدر تسجّل البيع كاش أوفلاين من الزرار اللي تحت."); }
     if (r.error) return setMsg(why(r.error.message)); setInv(r.data); setSt(null); setMethod("cash"); setCust("");
   }
   async function onScan(raw: string) {
@@ -86,6 +99,7 @@ function Pos({ me }: { me: Me }) {
     if (!inv) return; setBusy(true);
     const r = member ? await sb.rpc("pay_invoice_member", { inv_id: inv.id, method, cust: method === "credit" && cust ? +cust : null, tok: member.tok, use_points: usePts })
       : await sb.rpc("pay_invoice", { inv_id: inv.id, method, cust: method === "credit" && cust ? +cust : null }); setBusy(false);
+    if (r.error && /Failed to fetch|NetworkError/i.test(r.error.message)) { setOnline(false); return setMsg("النت قطع قبل ما الدفع يتأكد. اتأكد من الفاتورة لما النت يرجع قبل ما تعيد الدفع."); }
     if (r.error) { if (r.error.message.includes("invalid member")) { setMember(null); setUsePts(false); } return setMsg(why(r.error.message)); }
     setMsg(member ? `تم الدفع: ${M(r.data.paid)} ج (${METHOD[method]}) · ${r.data.member} كسب ${ar(r.data.earned)} نقطة، رصيده ${ar(r.data.balance)}` : `تم الدفع: ${M(r.data.paid)} ج (${METHOD[method]})`);
     setInv(null); setSt(null); clearCart(); setMember(null); setUsePts(false); if (shift) loadStats(shift.id);
@@ -113,7 +127,7 @@ function Pos({ me }: { me: Me }) {
     <main className="mx-auto max-w-[110rem] px-4 lg:px-8 pt-4">
       {banner}
       <div className="flex items-center justify-between gap-3 mb-4 flex-wrap"><p className="font-black">شيفت #{ar(shift.id)} · {me.display_name} <span className="text-xs text-roast font-normal">من {new Date(shift.opened_at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></p>
-        <div className="flex items-center gap-4"><span className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold num">{M(stats.n)} فاتورة · {M(stats.sum)} ج</span>{queue.length > 0 && <span className="rounded-full bg-caramel text-white px-3 py-1.5 text-xs font-bold num">{M(queue.length)} مستني مزامنة</span>}<Link href="/delivery" className="text-sm underline font-bold">التوصيل</Link><button onClick={() => setClosing(true)} className="text-sm underline font-bold">قفل الشيفت</button></div></div>
+        <div className="flex items-center gap-4"><span className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold num">{M(stats.n)} فاتورة · {M(stats.sum)} ج</span>{queue.length > 0 && <button onClick={() => setShowQ(true)} className="rounded-lg bg-caramel text-white px-3 py-1.5 text-xs font-bold num">{M(queue.length)} مستني مزامنة{queue.some(x => x.err) ? " · فيه مشكلة" : ""}</button>}<Link href="/delivery" className="text-sm underline font-bold">التوصيل</Link><button onClick={() => setClosing(true)} className="text-sm underline font-bold">قفل الشيفت</button></div></div>
       {msg && <p role="status" className="mb-3 rounded-xl bg-espresso text-cream px-4 py-3 text-sm font-bold break-words">{msg}</p>}
       <div className="lg:grid lg:grid-cols-[1fr_24rem] xl:grid-cols-[10.5rem_1fr_27rem] lg:gap-6 lg:items-start">
         <nav className="hidden xl:block sticky top-20 border-t border-line" aria-label="الأقسام"><button onClick={() => setCat("")} className={`w-full text-right py-3 pr-3 border-b border-line text-sm font-semibold ${!cat ? "text-blue bg-blue-soft" : "text-roast hover:bg-sand"}`}>الكل</button>{cats.map(c => <button key={c} onClick={() => setCat(c)} className={`w-full text-right py-3 pr-3 border-b border-line text-sm font-semibold ${cat === c ? "text-blue bg-blue-soft" : "text-roast hover:bg-sand"}`}>{c}</button>)}</nav>
@@ -160,6 +174,15 @@ function Pos({ me }: { me: Me }) {
           </div>}
         </aside>
       </div>
+      {showQ && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-center p-4" role="dialog" aria-modal><div className="bg-white w-full max-w-lg rounded-xl p-5 max-h-[85vh] overflow-y-auto">
+        <div className="flex items-center justify-between"><h2 className="font-display font-bold text-xl">مبيعات مستنية المزامنة</h2><button onClick={() => setShowQ(false)} className="text-sm underline">إغلاق</button></div>
+        <p className="mt-1 text-sm text-roast leading-6">دي مبيعات اتسجّلت وقت ما النت كان قاطع. بتتبعت لوحدها لما النت يرجع. لو واحدة فيها مشكلة هتلاقيها هنا.</p>
+        {queue.length === 0 ? <p className="mt-6 text-center text-roast">مفيش حاجة مستنية.</p> : <ul className="mt-4 divide-y divide-line">{queue.map(s => <li key={s.id} className="py-3">
+          <div className="flex items-baseline justify-between gap-3"><b className="num">{M(s.total ?? 0)} ج</b><span className="text-xs text-roast num">{new Date(s.at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></div>
+          {s.desc && <p className="text-sm text-roast mt-0.5">{s.desc}</p>}
+          {s.err ? <p className="mt-1 text-sm font-semibold text-caramel">السيرفر رفضها: {why(s.err)}</p> : <p className="mt-1 text-xs text-roast">مستنية النت...</p>}
+          <div className="mt-2 flex gap-3 text-sm">{s.err && <button onClick={() => saveQ(queue.map(x => x.id === s.id ? { ...x, err: undefined } : x))} className="font-semibold text-blue underline">جرّب تاني</button>}<button onClick={() => { if (confirm("تشيل البيع ده من القايمة؟ مش هيتسجل على السيرفر.")) saveQ(queue.filter(x => x.id !== s.id)); }} className="text-caramel underline">شيل</button></div></li>)}</ul>}
+      </div></div>}
       {gm && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-end sm:place-items-center" role="dialog" aria-modal><div className="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
         <div><h2 className="text-xl font-black">{gm.i.name}</h2><p className="text-xs text-roast num">السعر {M(gm.i.price)} ج لكل {KG(gm.i.base_qty)}{gm.i.avail_g != null ? ` · المتاح ${KG(gm.i.avail_g)}` : ""}</p></div>
         <div className="flex flex-wrap gap-2">{Array.from(new Set([100, 250, 500, 1000, gm.i.base_qty || 1000])).sort((a, b) => a - b).map(g => <button key={g} onClick={() => setGrams(String(g))} className={chip(+gm.g === g)}>{KG(g)}</button>)}</div>

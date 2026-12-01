@@ -35,11 +35,11 @@ function Ticket({ pts, earned }: { pts: number; earned: number }) {
 
 export default function Home() {
   const cart = useCart(); const [me, setMe] = useState<{ display_name: string; role: string } | null>(null); const [pts, setPts] = useState(0); const [earned, setEarned] = useState(0); const [ready, setReady] = useState(false);
-  const [top, setTop] = useState<Row[] | null>(null); const [pop, setPop] = useState<It[]>([]); const [cats, setCats] = useState<{ name: string; item: It; n: number }[]>([]); const [ord, setOrd] = useState<any>(null); const [ds, setDs] = useState<any>(null); const [brs, setBrs] = useState<Br[]>([]);
+  const [top, setTop] = useState<Row[] | null>(null); const [pop, setPop] = useState<It[]>([]); const [cats, setCats] = useState<{ name: string; item: It; n: number; min: number }[]>([]); const [ord, setOrd] = useState<any>(null); const [ds, setDs] = useState<any>(null); const [brs, setBrs] = useState<Br[]>([]);
   useEffect(() => { (async () => {
     sb.rpc("get_league", { period: "week", lim: 5 }).then(r => setTop(r.data ?? [])); sb.rpc("delivery_status").then(r => setDs(r.data));
     sb.from("branches").select("id,name,address,maps_url").eq("active", true).order("id").then(r => setBrs((r.data ?? []) as Br[]));
-    sb.from("menu_items").select("id,name,category,price,image_url").order("id").then(r => { const all = (r.data ?? []) as It[]; const m = new Map<string, { item: It; n: number }>(); all.forEach(i => { const c = m.get(i.category); if (c) { c.n++; if (!c.item.image_url && i.image_url) c.item = i; } else m.set(i.category, { item: i, n: 1 }); }); setCats(Array.from(m, ([name, v]) => ({ name, item: v.item, n: v.n })));
+    sb.from("menu_items").select("id,name,category,price,image_url").order("id").then(r => { const all = (r.data ?? []) as It[]; const m = new Map<string, { item: It; n: number; min: number }>(); all.forEach(i => { const c = m.get(i.category); if (c) { c.n++; c.min = Math.min(c.min, i.price); if (!c.item.image_url && i.image_url) c.item = i; } else m.set(i.category, { item: i, n: 1, min: i.price }); }); setCats(Array.from(m, ([name, v]) => ({ name, item: v.item, n: v.n, min: v.min })));
       sb.rpc("popular_items", { lim: 8 }).then(p => setPop(!p.error && p.data?.length ? p.data : all.slice(0, 8))); });
     const { data: { session } } = await sb.auth.getSession();
     if (session) {
@@ -81,9 +81,11 @@ export default function Home() {
       </div>
 
       {cats.length > 0 && <section className={w + " mt-12 lg:mt-16"}><Head t="الأقسام" to="/menu" l="المنيو كله" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-6">{cats.map(c => (c.item.image_url
-          ? <Link key={c.name} href={`/menu?cat=${encodeURIComponent(c.name)}`} className="group block"><div className="aspect-[4/3] overflow-hidden rounded-lg bg-sand"><img src={c.item.image_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" /></div><p className="mt-2.5 font-bold leading-6 group-hover:text-blue transition">{c.name}</p><p className="text-xs text-roast num">{ar(c.n)} صنف</p></Link>
-          : <Link key={c.name} href={`/menu?cat=${encodeURIComponent(c.name)}`} className="flex aspect-[4/3] flex-col justify-end rounded-lg border border-line bg-white p-4 hover:border-blue transition"><p className="font-bold leading-6">{c.name}</p><p className="text-xs text-roast num">{ar(c.n)} صنف</p></Link>))}</div></section>}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">{cats.map(c => <Link key={c.name} href={`/menu?cat=${encodeURIComponent(c.name)}`} className="group flex items-center gap-4 rounded-lg border border-line bg-white p-3 pl-4 hover:border-blue transition">
+          {c.item.image_url && <img src={c.item.image_url} alt="" loading="lazy" decoding="async" className="w-16 h-16 shrink-0 rounded-md object-cover bg-sand" />}
+          <span className="flex-1 min-w-0 py-1"><b className="block font-display text-lg leading-6 truncate group-hover:text-blue transition">{c.name}</b><span className="block text-sm text-roast num">{ar(c.n)} صنف · من {ar(c.min)} ج</span></span>
+          <span className="text-roast/50 rotate-180 group-hover:text-blue transition"><Icon name="chev" size={18} /></span></Link>)}</div>
+      </section>}
 
       <div className={w + " mt-12 lg:mt-16 grid lg:grid-cols-12 gap-x-12 gap-y-14"}>
         {pop.length > 0 && <section className="lg:col-span-8"><Head t="الأكتر طلبًا" to="/menu" l="المنيو كله" />

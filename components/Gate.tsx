@@ -7,12 +7,19 @@ export default function Gate({ need, soft, children }: { need?: "staff" | "admin
   const [me, setMe] = useState<Me | null>(null); const [st, setSt] = useState<"load" | "guest" | "err" | "deny" | "ok">("load");
   const [em, setEm] = useState("");
   useEffect(() => { (async () => {
-    const { data: { session } } = await sb.auth.getSession();
+    const okFor = (d: Me) => !need || (need === "staff" ? d.role !== "member" : (d.role === "admin" || d.role === "developer"));
+    const fallback = () => { try { const c = JSON.parse(localStorage.getItem("gate_me") ?? "null") as Me | null; if (c && !c.suspended && okFor(c) && need) { setMe(c); setSt("ok"); return true; } } catch { /* ignore */ } return false; };
+    if (need && typeof navigator !== "undefined" && !navigator.onLine && fallback()) return;
+    let session: any = null;
+    try { session = (await sb.auth.getSession()).data.session; } catch { if (fallback()) return; }
+    if (!session && need && !navigator.onLine && fallback()) return;
     if (!session) { if (soft) return setSt("guest"); location.href = `/login?next=${encodeURIComponent(location.pathname)}`; return; }
-    await sb.rpc("ensure_profile");
+    try { await sb.rpc("ensure_profile"); } catch { /* offline */ }
     const { data, error } = await sb.from("profiles").select("id,username,display_name,role,streak,suspended,avatar_url").eq("id", session.user.id).single();
+    if ((error || !data) && /Failed to fetch|NetworkError/i.test(error?.message ?? "") && fallback()) return;
     if (error || !data) { setEm(error?.message ?? "مفيش بروفايل للحساب ده"); return setSt("err"); }
-    const ok = !need || (need === "staff" ? data.role !== "member" : (data.role === "admin" || data.role === "developer"));
+    if (need) try { localStorage.setItem("gate_me", JSON.stringify(data)); } catch { /* ignore */ }
+    const ok = okFor(data);
     if (data.suspended || !ok) return setSt("deny");
     setMe(data); setSt("ok");
   })(); }, [need, soft]);
