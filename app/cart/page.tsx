@@ -23,7 +23,7 @@ export default function CartPage() {
   async function send() {
     setBusy(true); setMsg("");
     const r = await sb.rpc("place_order", { p_lines: cart.lines.map(l => ({ id: l.id, qty: l.qty })), p_area: +f.area, p_address: f.address, p_phone: phoneNorm, p_note: f.note.trim() || null, p_client: client.current }); setBusy(false);
-    if (r.error) return setMsg(ERR[Object.keys(ERR).find(k => r.error!.message.includes(k)) ?? ""] ?? "حصلت مشكلة، جرّب تاني. لو اتكررت كلّمنا.");
+    if (r.error) { const known = ERR[Object.keys(ERR).find(k => r.error!.message.includes(k)) ?? ""]; return setMsg(known ?? `حصلت مشكلة، جرّب تاني. لو اتكررت كلّمنا. (تفاصيل: ${r.error.message})`); }
     try { localStorage.setItem("ord_phone", f.phone); localStorage.setItem("ord_addr", f.address); localStorage.setItem("ord_area", f.area); } catch { /* ignore */ }
     cart.clear(); setDone(r.data);
   }
