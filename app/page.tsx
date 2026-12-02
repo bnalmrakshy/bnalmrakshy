@@ -6,7 +6,7 @@ import Avatar from "@/components/Avatar";
 import Counter from "@/components/Counter";
 import Icon from "@/components/Icons";
 import Sk from "@/components/Skeleton";
-import Zellige from "@/components/Zellige";
+import CoffeePattern from "@/components/CoffeePattern";
 import { useCart } from "@/components/Cart";
 import { LEVELS } from "@/lib/config";
 import { sb, ar } from "@/lib/supabase";
@@ -15,7 +15,7 @@ type Row = { rk: number; display_name: string; points: number; is_me: boolean; a
 type Br = { id: number; name: string; address: string | null; maps_url: string | null };
 const greet = () => { const h = +new Intl.DateTimeFormat("en", { hour: "numeric", hour12: false, timeZone: "Africa/Cairo" }).format(new Date()); return h < 12 ? "صباح الخير" : h < 18 ? "نهارك سعيد" : "مساء الخير"; };
 const ST: Record<string, string> = { new: "اتسجّل", preparing: "بيتحضّر", on_way: "في الطريق" };
-const Head = ({ t, to, l }: { t: string; to?: string; l?: string }) => <div className="flex items-baseline justify-between gap-4 mb-5"><h2 className="text-2xl lg:text-3xl font-bold">{t}</h2>{to && <Link href={to} className="inline-flex items-center gap-1 text-sm font-semibold text-blue hover:underline">{l ?? "الكل"}<span className="rotate-180"><Icon name="chev" size={16} /></span></Link>}</div>;
+const Head = ({ t, to, l }: { t: string; to?: string; l?: string }) => <div className="flex items-baseline justify-between gap-4 mb-5"><h2 className="text-2xl lg:text-3xl font-bold">{t}</h2>{to && <Link href={to} className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">{l ?? "الكل"}<span className="rotate-180"><Icon name="chev" size={16} /></span></Link>}</div>;
 
 // تذكرة النقاط: بتتطبع عليها رصيدك، والمستوى مقسوم لأربع خانات زي مستويات العميل
 function Ticket({ pts, earned }: { pts: number; earned: number }) {
@@ -24,9 +24,9 @@ function Ticket({ pts, earned }: { pts: number; earned: number }) {
     <div className="ticket relative w-full max-w-sm lg:mr-auto bg-white text-espresso rounded-xl p-6 shadow-lift">
       <p className="text-sm text-roast">رصيد نقاطك</p>
       <p className="font-display text-6xl font-bold leading-tight num"><Counter to={pts} /></p>
-      <p className="text-sm font-semibold text-blue num">بتساوي {ar(Math.floor(pts / 10))} جنيه خصم</p>
+      <p className="text-sm font-semibold text-brand num">بتساوي {ar(Math.floor(pts / 10))} جنيه خصم</p>
       <div className="relative my-5 border-t-2 border-dashed border-line">
-        <span aria-hidden className="absolute -right-9 -top-3 w-6 h-6 rounded-full bg-blue" /><span aria-hidden className="absolute -left-9 -top-3 w-6 h-6 rounded-full bg-blue" /></div>
+        <span aria-hidden className="absolute -right-9 -top-3 w-6 h-6 rounded-full bg-brand" /><span aria-hidden className="absolute -left-9 -top-3 w-6 h-6 rounded-full bg-brand" /></div>
       <div className="flex gap-1.5" role="img" aria-label={`مستواك ${LEVELS[idx].n}`}>{LEVELS.map((l, i) => { const next = LEVELS[i + 1]; const f = i < idx ? 1 : i === idx ? (next ? Math.min(1, (earned - l.min) / (next.min - l.min)) : 1) : 0;
         return <div key={l.n} className="flex-1"><div className="h-2 rounded-sm bg-sand overflow-hidden"><div className="h-full bg-saffron" style={{ width: `${f * 100}%` }} /></div><p className={`mt-1.5 text-[11px] ${i === idx ? "font-bold text-espresso" : "text-roast/70"}`}>{l.n}</p></div>; })}</div>
       {nxt && <p className="mt-3 text-xs text-roast num">فاضل {ar(nxt.min - earned)} نقطة للمستوى {nxt.n}</p>}
@@ -54,8 +54,8 @@ export default function Home() {
   return (
     <main className="pb-6">
       <div className={w + " pt-4 lg:pt-8"}>
-        <section className="relative overflow-hidden rounded-2xl bg-blue text-white">
-          <Zellige id="zl-hero" className="text-white/[.13]" />
+        <section className="relative overflow-hidden rounded-2xl bg-brand text-white">
+          <CoffeePattern id="cp-hero" className="text-white/[.12]" />
           <div className="relative grid lg:grid-cols-[1.3fr_1fr] items-center gap-10 px-6 py-10 sm:px-10 lg:px-14 lg:py-16 min-h-[22rem]">
             <div className="hero-in">
               <p className="text-white/75 font-medium">{me ? `${greet()} يا ${me.display_name}` : greet()}</p>
@@ -73,7 +73,7 @@ export default function Home() {
       </div>
 
       <div className={w + " mt-8 lg:mt-10 space-y-3"}>
-        {ord && <Link href="/orders" className="flex items-center justify-between rounded-lg border-2 border-blue bg-white px-5 py-4 hover:bg-blue-soft transition"><span className="font-bold num">طلب #{ar(ord.order_no)} <span className="mr-2 text-sm font-semibold text-blue">{ST[ord.status]}</span></span><span className="inline-flex items-center gap-1 text-sm font-semibold">تابع طلبك<span className="rotate-180"><Icon name="chev" size={16} /></span></span></Link>}
+        {ord && <Link href="/orders" className="flex items-center justify-between rounded-lg border-2 border-brand bg-white px-5 py-4 hover:bg-brand-soft transition"><span className="font-bold num">طلب #{ar(ord.order_no)} <span className="mr-2 text-sm font-semibold text-brand">{ST[ord.status]}</span></span><span className="inline-flex items-center gap-1 text-sm font-semibold">تابع طلبك<span className="rotate-180"><Icon name="chev" size={16} /></span></span></Link>}
         {ds && <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-lg border border-line bg-white px-5 py-4">
           <span className="flex items-center gap-2.5 font-bold">{ds.open && <span className="live-dot" aria-hidden />}{ds.open ? "التوصيل شغّال" : "التوصيل مقفول دلوقتي"}</span>
           <span className="text-sm text-roast num">{ds.open ? (ds.eta ? `بيوصل في حدود ${ar(ds.eta)} دقيقة` : "") : `بيفتح من ${ds.from} لحد ${ds.to}`}</span>
@@ -81,10 +81,10 @@ export default function Home() {
       </div>
 
       {cats.length > 0 && <section className={w + " mt-12 lg:mt-16"}><Head t="الأقسام" to="/menu" l="المنيو كله" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">{cats.map(c => <Link key={c.name} href={`/menu?cat=${encodeURIComponent(c.name)}`} className="group flex items-center gap-4 rounded-lg border border-line bg-white p-3 pl-4 hover:border-blue transition">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">{cats.map(c => <Link key={c.name} href={`/menu?cat=${encodeURIComponent(c.name)}`} className="group flex items-center gap-4 rounded-lg border border-line bg-white p-3 pl-4 hover:border-brand transition">
           {c.item.image_url && <img src={c.item.image_url} alt="" loading="lazy" decoding="async" className="w-16 h-16 shrink-0 rounded-md object-cover bg-sand" />}
-          <span className="flex-1 min-w-0 py-1"><b className="block font-display text-lg leading-6 truncate group-hover:text-blue transition">{c.name}</b><span className="block text-sm text-roast num">{ar(c.n)} صنف · من {ar(c.min)} ج</span></span>
-          <span className="text-roast/50 rotate-180 group-hover:text-blue transition"><Icon name="chev" size={18} /></span></Link>)}</div>
+          <span className="flex-1 min-w-0 py-1"><b className="block font-display text-lg leading-6 truncate group-hover:text-brand transition">{c.name}</b><span className="block text-sm text-roast num">{ar(c.n)} صنف · من {ar(c.min)} ج</span></span>
+          <span className="text-roast/50 rotate-180 group-hover:text-brand transition"><Icon name="chev" size={18} /></span></Link>)}</div>
       </section>}
 
       <div className={w + " mt-12 lg:mt-16 grid lg:grid-cols-12 gap-x-12 gap-y-14"}>
@@ -92,13 +92,13 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-7">{pop.map(i => <div key={i.id} className={i.image_url ? "" : "flex flex-col justify-between rounded-lg border border-line bg-white p-4 min-h-[8.5rem]"}>
             {i.image_url && <div className="aspect-square overflow-hidden rounded-lg bg-sand"><img src={i.image_url} alt={i.name} loading="lazy" decoding="async" className="w-full h-full object-cover" /></div>}
             <p className={`text-sm font-bold leading-6 ${i.image_url ? "mt-2.5 min-h-[48px]" : ""}`}>{i.name}</p>
-            <div className="mt-1 flex items-center justify-between"><span className="font-bold num">{ar(i.price)} ج</span><button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label={`ضيف ${i.name} للسلة`} className="w-10 h-10 bg-blue text-white text-xl leading-none hover:bg-blue-deep active:scale-90 transition">+</button></div></div>)}</div></section>}
+            <div className="mt-1 flex items-center justify-between"><span className="font-bold num">{ar(i.price)} ج</span><button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label={`ضيف ${i.name} للسلة`} className="w-10 h-10 bg-brand text-white text-xl leading-none hover:bg-brand-deep active:scale-90 transition">+</button></div></div>)}</div></section>}
         <section className="lg:col-span-4"><Head t="دوري الأسبوع" to="/leaderboard" l="الترتيب كله" />
           {top === null ? <Sk className="h-48" /> : top.length === 0 ? <p className="text-roast leading-7">لسه مفيش ترتيب الأسبوع ده. أول فاتورة تتسجّل على حسابك هتحطك في الصدارة.</p> :
-            <ol className="border-t border-line">{top.map(r => <li key={r.rk} className={`flex items-center gap-4 py-3.5 border-b border-line ${r.is_me ? "bg-blue-soft -mx-3 px-3" : ""}`}><span className="w-8 font-display text-2xl font-bold text-blue num">{ar(r.rk)}</span><Avatar url={r.avatar_url} size={40} /><span className="flex-1 min-w-0 font-semibold truncate">{r.display_name}</span><span className="text-sm text-roast num">{ar(r.points)} نقطة</span></li>)}</ol>}</section>
+            <ol className="border-t border-line">{top.map(r => <li key={r.rk} className={`flex items-center gap-4 py-3.5 border-b border-line ${r.is_me ? "bg-brand-soft -mx-3 px-3" : ""}`}><span className="w-8 font-display text-2xl font-bold text-brand num">{ar(r.rk)}</span><Avatar url={r.avatar_url} size={40} /><span className="flex-1 min-w-0 font-semibold truncate">{r.display_name}</span><span className="text-sm text-roast num">{ar(r.points)} نقطة</span></li>)}</ol>}</section>
       </div>
 
       {brs.length > 0 && <section className={w + " mt-14 lg:mt-20"}><Head t="فروعنا" />
-        <div className="grid sm:grid-cols-2 gap-x-12 gap-y-8 border-t border-line pt-6">{brs.map(b => <div key={b.id}><h3 className="font-display text-xl font-bold">{b.name}</h3>{b.address && <p className="mt-1.5 text-roast leading-7">{b.address}</p>}{b.maps_url && <a href={b.maps_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-blue hover:underline">افتح الخريطة<span className="rotate-180"><Icon name="chev" size={16} /></span></a>}</div>)}</div></section>}
+        <div className="grid sm:grid-cols-2 gap-x-12 gap-y-8 border-t border-line pt-6">{brs.map(b => <div key={b.id}><h3 className="font-display text-xl font-bold">{b.name}</h3>{b.address && <p className="mt-1.5 text-roast leading-7">{b.address}</p>}{b.maps_url && <a href={b.maps_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">افتح الخريطة<span className="rotate-180"><Icon name="chev" size={16} /></span></a>}</div>)}</div></section>}
     </main>);
 }

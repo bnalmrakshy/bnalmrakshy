@@ -25,16 +25,16 @@ export default function Menu() {
       <aside className="hidden lg:block sticky top-8">
         <h1 className="text-3xl font-bold">المنيو</h1>
         <input className="mt-5 w-full" placeholder="دوّر على صنف" value={q} onChange={e => setQ(e.target.value)} aria-label="بحث" />
-        <nav className="mt-5 border-t border-line" aria-label="الأقسام">{cats.map(c => <button key={c} onClick={() => pick(c)} aria-current={!q && cur === c ? "true" : undefined} className={`relative w-full flex items-center justify-between py-3 pr-4 border-b border-line text-right font-semibold transition ${!q && cur === c ? "text-blue" : "text-roast hover:text-espresso"}`}>{!q && cur === c && <span className="absolute right-0 top-2 bottom-2 w-[3px] rounded-full bg-blue" />}<span>{c}</span><span className="text-xs num text-roast/70">{ar(count(c))}</span></button>)}</nav>
+        <nav className="mt-5 border-t border-line" aria-label="الأقسام">{cats.map(c => <button key={c} onClick={() => pick(c)} aria-current={!q && cur === c ? "true" : undefined} className={`relative w-full flex items-center justify-between py-3 pr-4 border-b border-line text-right font-semibold transition ${!q && cur === c ? "text-brand" : "text-roast hover:text-espresso"}`}>{!q && cur === c && <span className="absolute right-0 top-2 bottom-2 w-[3px] rounded-full bg-brand" />}<span>{c}</span><span className="text-xs num text-roast/70">{ar(count(c))}</span></button>)}</nav>
         {pts !== null && <p className="mt-6 text-sm text-roast num leading-7">رصيدك <b className="text-espresso">{ar(pts)}</b> نقطة، بتساوي <b className="text-espresso">{ar(Math.floor(pts / 10))}</b> جنيه خصم.</p>}
       </aside>
 
       <div>
         {/* الموبايل: عنوان + شريط أقسام لاصق */}
         <div className="lg:hidden">
-          <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">المنيو</h1>{pts !== null && <p className="text-xs font-semibold bg-blue-soft text-blue rounded-md px-3 py-1.5 num">{ar(pts)} نقطة = {ar(Math.floor(pts / 10))} جنيه</p>}</div>
+          <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">المنيو</h1>{pts !== null && <p className="text-xs font-semibold bg-brand-soft text-brand rounded-md px-3 py-1.5 num">{ar(pts)} نقطة = {ar(Math.floor(pts / 10))} جنيه</p>}</div>
           <div className="sticky top-14 z-20 bg-paper -mx-4 px-4 pt-3 pb-3 border-b border-line">
-            <div className="flex gap-2 items-center"><div className="flex gap-2 overflow-x-auto no-scrollbar flex-1">{cats.map(c => <button key={c} onClick={() => pick(c)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold transition ${!q && cur === c ? "bg-blue text-white" : "bg-white border border-line text-roast"}`}>{c}</button>)}</div>
+            <div className="flex gap-2 items-center"><div className="flex gap-2 overflow-x-auto no-scrollbar flex-1">{cats.map(c => <button key={c} onClick={() => pick(c)} className={`shrink-0 px-4 py-2 rounded-lg text-sm font-semibold transition ${!q && cur === c ? "bg-brand text-white" : "bg-white border border-line text-roast"}`}>{c}</button>)}</div>
               <button onClick={() => { setFind(f => !f); setQ(""); }} aria-label="بحث" className="w-10 h-10 rounded-lg bg-white border border-line grid place-items-center shrink-0"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg></button></div>
             {find && <input autoFocus className="mt-3 w-full" placeholder="دوّر على مشروبك" value={q} onChange={e => setQ(e.target.value)} />}
           </div>
@@ -47,8 +47,8 @@ export default function Menu() {
               <div className={`flex-1 min-w-0 flex flex-col justify-between ${i.image_url ? "sm:mt-3" : "gap-3"}`}>
                 <div><p className="font-bold leading-6 sm:text-lg">{i.name}</p>{q && <p className="text-xs text-roast mt-0.5">{i.category}</p>}</div>
                 <div className="mt-2 flex items-center justify-between"><p className="text-xl font-bold num">{ar(i.price)}<span className="text-xs font-semibold mr-1">ج</span></p>
-                  {n === 0 ? <button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label={`ضيف ${i.name}`} className="h-10 px-5 bg-blue text-white font-bold hover:bg-blue-deep active:scale-95 transition">ضيف</button>
-                    : <div className="flex items-center border border-blue rounded-lg overflow-hidden" dir="ltr"><button onClick={() => cart.dec(i.id)} aria-label="نقص" className="w-10 h-10 text-lg text-blue hover:bg-blue-soft active:scale-90">−</button><span className="w-8 text-center font-bold num">{ar(n)}</span><button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label="زوّد" className="w-10 h-10 text-lg bg-blue text-white active:scale-90">+</button></div>}</div></div></li>); })}</ul>}
+                  {n === 0 ? <button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label={`ضيف ${i.name}`} className="h-10 px-5 bg-brand text-white font-bold hover:bg-brand-deep active:scale-95 transition">ضيف</button>
+                    : <div className="flex items-center border border-brand rounded-lg overflow-hidden" dir="ltr"><button onClick={() => cart.dec(i.id)} aria-label="نقص" className="w-10 h-10 text-lg text-brand hover:bg-brand-soft active:scale-90">−</button><span className="w-8 text-center font-bold num">{ar(n)}</span><button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label="زوّد" className="w-10 h-10 text-lg bg-brand text-white active:scale-90">+</button></div>}</div></div></li>); })}</ul>}
       </div>
     </main>);
 }

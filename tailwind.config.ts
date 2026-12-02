@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-// الهوية: أزرق ماجوريل (حيطان جنينة ماجوريل في مراكش) + بني التحميص + زعفران كلمسة واحدة.
+// الهوية: بن محمّص. بني التحميص كلون أساسي، وكراميل (كريما القهوة) كلمسة، وخلفيات دافية بلون الورق الكرافت.
 export default {
   content: ["./app/**/*.tsx", "./components/**/*.tsx"],
   theme: { extend: {
@@ -7,9 +7,9 @@ export default {
     // أنصاف أقطار أصغر وأكتر انضباطًا (بدل الحواف البالونية)
     borderRadius: { lg: "8px", xl: "10px", "2xl": "12px", "3xl": "14px" },
     colors: {
-      espresso: "#2A1A12", roast: "#6A5648", cream: "#FFFFFF", sand: "#ECEEF5", line: "#D9DDEA", paper: "#F5F6FA",
-      brass: "#B27A10", caramel: "#A8460F", saffron: "#F2B233",
-      blue: { DEFAULT: "#2B3CB8", deep: "#1A2478", soft: "#E6E9FA" },
+      espresso: "#24150D", roast: "#6F5A4B", cream: "#FFFFFF", sand: "#EFE8DF", line: "#E0D6C9", paper: "#F8F4EE",
+      brass: "#9A6414", caramel: "#A8460F", saffron: "#E3A857",
+      brand: { DEFAULT: "#5C3317", deep: "#3E200D", soft: "#F3E7DA" },
     },
     fontFamily: { sans: ["var(--font-body)", "system-ui", "sans-serif"], display: ["var(--font-display)", "var(--font-body)", "system-ui", "sans-serif"] },
   } },

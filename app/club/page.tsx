@@ -24,7 +24,7 @@ function Club({ me }: { me: Me }) {
   const lvl = [...LEVELS].reverse().find(l => d.earned >= l.min)!; const nxt = LEVELS.find(l => l.min > d.earned);
   return (
     <main className="mx-auto max-w-lg lg:max-w-5xl px-4 sm:px-6 lg:px-10 pt-5 lg:pt-10 pb-8 lg:grid lg:grid-cols-[1fr_1.1fr] lg:gap-8 lg:items-start"><div className="space-y-4">
-      <section className="rounded-xl bg-blue text-white p-5">
+      <section className="rounded-xl bg-brand text-white p-5">
         <div className="flex items-center gap-4"><Link href="/profile" aria-label="تعديل حسابي"><span className="block rounded-full ring-2 ring-saffron"><Avatar url={me.avatar_url} size={64} /></span></Link>
           <div className="min-w-0 flex-1"><h1 className="text-xl font-black truncate">{me.display_name}</h1><p className="text-xs text-cream/60 mt-0.5 num" dir="ltr" style={{ textAlign: "right" }}>@{me.username} · #{me.id.slice(0, 6).toUpperCase()}</p></div><span className="text-xs font-black bg-white/10 rounded-full px-3 py-1.5">{lvl.n}</span></div>
         {nxt && <div className="mt-4"><div className="h-1.5 rounded-full bg-white/15 overflow-hidden"><div className="h-full bg-saffron" style={{ width: `${Math.min(100, ((d.earned - lvl.min) / (nxt.min - lvl.min)) * 100)}%` }} /></div><p className="mt-1.5 text-xs text-cream/60 num">فاضل {ar(nxt.min - d.earned)} نقطة لمستوى {nxt.n}</p></div>}

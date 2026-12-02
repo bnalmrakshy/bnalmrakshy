@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-10 pt-10 pb-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <p className="text-sm text-roast">المراكشي · <a href="/privacy" className="underline">الخصوصية</a></p>
-        <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 text-sm font-semibold hover:text-blue transition"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden><path d={FB} /></svg>تابعنا على فيسبوك</a>
+        <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 text-sm font-semibold hover:text-brand transition"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden><path d={FB} /></svg>تابعنا على فيسبوك</a>
       </div>
     </footer>);
 }

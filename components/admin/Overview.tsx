@@ -47,15 +47,15 @@ export default function Overview({ go }: { go: Go }) {
 
       <div>
         <h2 className="text-xl font-bold mb-3">محتاج انتباه</h2>
-        {!a ? <p className="text-roast">بنجيب البيانات...</p> : todo.length === 0 ? <p className="rounded-lg bg-blue-soft text-blue font-semibold px-5 py-4">كله تمام. مفيش حاجة محتاجة تتعمل دلوقتي.</p> :
-          <ul className="border-t border-line">{todo.map(x => <li key={x.t}><button onClick={x.to} className="w-full flex items-center gap-4 py-4 border-b border-line text-right hover:bg-white transition px-1"><span aria-hidden className={`w-2.5 h-2.5 rounded-full shrink-0 ${x.tone ? "bg-blue" : "bg-saffron"}`} /><span className="flex-1 min-w-0"><b className="block">{x.t}</b>{x.d && <span className="block text-sm text-roast truncate">{x.d}</span>}</span><span className="text-sm font-semibold text-blue">افتح</span><Chev /></button></li>)}</ul>}
+        {!a ? <p className="text-roast">بنجيب البيانات...</p> : todo.length === 0 ? <p className="rounded-lg bg-brand-soft text-brand font-semibold px-5 py-4">كله تمام. مفيش حاجة محتاجة تتعمل دلوقتي.</p> :
+          <ul className="border-t border-line">{todo.map(x => <li key={x.t}><button onClick={x.to} className="w-full flex items-center gap-4 py-4 border-b border-line text-right hover:bg-white transition px-1"><span aria-hidden className={`w-2.5 h-2.5 rounded-full shrink-0 ${x.tone ? "bg-brand" : "bg-saffron"}`} /><span className="flex-1 min-w-0"><b className="block">{x.t}</b>{x.d && <span className="block text-sm text-roast truncate">{x.d}</span>}</span><span className="text-sm font-semibold text-brand">افتح</span><Chev /></button></li>)}</ul>}
       </div>
 
       <div>
         <h2 className="text-xl font-bold mb-5">عايز تعمل إيه؟</h2>
         <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-x-8 gap-y-10">{groups.map(g => <div key={g.t}>
           <h3 className="font-display font-bold text-lg pb-2 border-b-2 border-espresso">{g.t}</h3>
-          <ul>{g.rows.map(r => <li key={r.t}><button onClick={r.fn} className="relative w-full flex items-start gap-3 py-3.5 border-b border-line text-right hover:bg-white transition px-1"><span className="mt-0.5 w-9 h-9 shrink-0 rounded-lg bg-blue-soft text-blue grid place-items-center"><Icon name={r.ic} size={19} /></span><span className="flex-1 min-w-0"><b className="block">{r.t}</b><span className="block text-xs text-roast leading-5 mt-0.5">{r.d}</span></span>{!!r.badge && <span className="min-w-6 h-6 px-1.5 rounded-full bg-blue text-white text-xs font-bold grid place-items-center num">{M(r.badge)}</span>}</button></li>)}</ul></div>)}</div>
+          <ul>{g.rows.map(r => <li key={r.t}><button onClick={r.fn} className="relative w-full flex items-start gap-3 py-3.5 border-b border-line text-right hover:bg-white transition px-1"><span className="mt-0.5 w-9 h-9 shrink-0 rounded-lg bg-brand-soft text-brand grid place-items-center"><Icon name={r.ic} size={19} /></span><span className="flex-1 min-w-0"><b className="block">{r.t}</b><span className="block text-xs text-roast leading-5 mt-0.5">{r.d}</span></span>{!!r.badge && <span className="min-w-6 h-6 px-1.5 rounded-full bg-brand text-white text-xs font-bold grid place-items-center num">{M(r.badge)}</span>}</button></li>)}</ul></div>)}</div>
       </div>
       <Link href="/delivery" className="inline-block text-sm underline text-roast">شاشة التوصيل المبسّطة للكاشير</Link>
     </section>);

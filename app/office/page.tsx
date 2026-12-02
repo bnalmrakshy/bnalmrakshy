@@ -60,20 +60,20 @@ function Shell({ me }: { me: Me }) {
   return (
     <div className="mx-auto max-w-[110rem] lg:flex pb-24 lg:pb-8">
       <aside className="hidden lg:block w-56 shrink-0 p-4 sticky top-14 self-start">
-        <nav className="space-y-1">{NAV.map(n => btn(n, `w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold text-right ${sec === n.k ? "bg-blue-soft text-blue" : "text-roast hover:bg-sand"}`))}</nav>
+        <nav className="space-y-1">{NAV.map(n => btn(n, `w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-bold text-right ${sec === n.k ? "bg-brand-soft text-brand" : "text-roast hover:bg-sand"}`))}</nav>
         <div className="mt-6 pt-4 border-t border-line space-y-1 text-sm"><Link href="/pos" className="block px-3 py-2 rounded-lg text-roast hover:bg-sand/60">شاشة الكاشير</Link><Link href="/delivery" className="block px-3 py-2 rounded-lg text-roast hover:bg-sand/60">طلبات التوصيل</Link></div>
       </aside>
       <div className="flex-1 min-w-0">
         <div className="sticky top-14 z-20 bg-white/95 backdrop-blur border-b border-line px-4 lg:px-8 pt-3">
           <div className="flex items-center justify-between gap-3"><h1 className="text-xl font-bold">{cur.t}</h1>
             <select value={branch} onChange={e => setBranch(e.target.value)} aria-label="الفرع" className="!w-auto max-w-[55%]"><option value="">كل الفروع</option>{branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></div>
-          {cur.subs.length > 1 && <div className="mt-2 flex gap-1 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0">{cur.subs.map(([k, l]) => <button key={k} onClick={() => go(sec, k)} className={`shrink-0 px-4 py-2.5 text-sm font-bold border-b-2 ${sub === k ? "border-blue text-blue" : "border-transparent text-roast hover:text-espresso"}`}>{l}</button>)}</div>}
+          {cur.subs.length > 1 && <div className="mt-2 flex gap-1 overflow-x-auto no-scrollbar -mx-4 px-4 lg:mx-0 lg:px-0">{cur.subs.map(([k, l]) => <button key={k} onClick={() => go(sec, k)} className={`shrink-0 px-4 py-2.5 text-sm font-bold border-b-2 ${sub === k ? "border-brand text-brand" : "border-transparent text-roast hover:text-espresso"}`}>{l}</button>)}</div>}
         </div>
-        <div className="px-4 lg:px-8 py-6 lg:py-8">{key !== "home/overview" && HINT[key] && <p className="mb-6 text-sm text-roast leading-7 max-w-3xl border-r-[3px] border-blue pr-4">{HINT[key]}</p>}{V[key]}</div>
+        <div className="px-4 lg:px-8 py-6 lg:py-8">{key !== "home/overview" && HINT[key] && <p className="mb-6 text-sm text-roast leading-7 max-w-3xl border-r-[3px] border-brand pr-4">{HINT[key]}</p>}{V[key]}</div>
       </div>
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
-        {NAV.filter(n => MAIN.includes(n.k)).map(n => btn(n, `flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${sec === n.k ? "text-blue" : "text-roast/60"}`))}
-        <button onClick={() => setMore(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${!MAIN.includes(sec) ? "text-blue" : "text-roast/60"}`}><Icon name="user" size={22} />المزيد</button>
+        {NAV.filter(n => MAIN.includes(n.k)).map(n => btn(n, `flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${sec === n.k ? "text-brand" : "text-roast/60"}`))}
+        <button onClick={() => setMore(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${!MAIN.includes(sec) ? "text-brand" : "text-roast/60"}`}><Icon name="user" size={22} />المزيد</button>
       </nav>
       {more && <div className="lg:hidden fixed inset-0 z-50 bg-espresso/60 grid items-end" onClick={() => setMore(false)} role="dialog" aria-modal>
         <div className="bg-white rounded-t-3xl p-5 space-y-2" onClick={e => e.stopPropagation()}>
