@@ -11,6 +11,6 @@ export default {
       brass: "#9A6414", caramel: "#A8460F", saffron: "#E3A857",
       brand: { DEFAULT: "#5C3317", deep: "#3E200D", soft: "#F3E7DA" },
     },
-    fontFamily: { sans: ["var(--font-body)", "system-ui", "sans-serif"], display: ["var(--font-body)", "system-ui", "sans-serif"] },
+    fontFamily: { sans: ["var(--font-body)", "system-ui", "sans-serif"], display: ["var(--font-display)", "var(--font-body)", "system-ui", "sans-serif"] },
   } },
 } satisfies Config;

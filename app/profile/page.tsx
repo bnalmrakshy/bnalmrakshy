@@ -47,11 +47,11 @@ function P({ me }: { me: Me }) {
         <label className="relative inline-block cursor-pointer"><span className="block rounded-full ring-4 ring-brass"><Avatar url={av} size={112} /></span>
           <span className="absolute bottom-0 left-0 w-9 h-9 rounded-full bg-espresso text-cream border-4 border-white grid place-items-center"><Icon name="camera" size={16} /></span>
           <input type="file" accept="image/*" className="hidden" onChange={e => pick(e.target.files?.[0])} /></label>
-        <h1 className="mt-4 text-2xl font-bold">{f.name || me.display_name}</h1><p className="text-roast text-sm" dir="ltr">@{f.user}</p>
+        <h1 className="mt-4 text-2xl font-black">{f.name || me.display_name}</h1><p className="text-roast text-sm" dir="ltr">@{f.user}</p>
       </div>
       {me.role === "member" && <div className="mt-6"><MemberQR id={me.id} compact /></div>}
       <form onSubmit={save} className="mt-4 rounded-3xl bg-sand/60 p-5 space-y-4">
-        <h2 className="font-bold">بياناتك</h2>
+        <h2 className="font-black">بياناتك</h2>
         <label className={lab}>اسمك (تقدر تغيّره في أي وقت)<input className="mt-1.5 w-full text-base" value={f.name} maxLength={24} onChange={e => setF({ ...f, name: e.target.value })} /></label>
         <label className={lab}>اليوزر {nextChange ? `(تقدر تغيّره بعد ${nextChange})` : "(مرة كل ٧ أيام)"}
           <input className="mt-1.5 w-full text-base" dir="ltr" style={{ textAlign: "right" }} autoCapitalize="none" value={f.user} disabled={!!nextChange} onChange={e => setF({ ...f, user: e.target.value })} /></label>
@@ -59,7 +59,7 @@ function P({ me }: { me: Me }) {
         {msg && <p role="status" className="text-caramel font-semibold text-sm">{msg}</p>}
       </form>
       <form onSubmit={changePw} className="mt-4 rounded-3xl bg-sand/60 p-5 space-y-4">
-        <h2 className="font-bold">الباسورد</h2>
+        <h2 className="font-black">الباسورد</h2>
         <PasswordInput className="w-full text-base" autoComplete="new-password" placeholder="باسورد جديد (حروف + أرقام)" value={pw.a} onChange={e => setPw({ ...pw, a: e.target.value })} />
         <PasswordInput className="w-full text-base" autoComplete="new-password" placeholder="أكّد الباسورد" value={pw.b} onChange={e => setPw({ ...pw, b: e.target.value })} />
         <button disabled={busy} className="w-full border border-espresso font-bold py-3.5 disabled:opacity-50 active:scale-[.98] transition">غيّر الباسورد</button>

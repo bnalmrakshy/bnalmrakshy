@@ -12,7 +12,7 @@ export default function LocationCard({ id }: { id: string }) {
   async function clear() { await sb.rpc("clear_my_location"); setMsg("اتمسح موقعك."); load(); }
   const has = row && row.source !== "skipped";
   return (
-    <div className="mt-4 rounded-3xl bg-sand/60 p-5 space-y-3"><h2 className="font-bold">موقعي</h2>
+    <div className="mt-4 rounded-3xl bg-sand/60 p-5 space-y-3"><h2 className="font-black">موقعي</h2>
       <p className="text-sm text-roast leading-7">{has ? `${row.areas?.name ?? "موقع تقريبي"}${row.branches?.name ? ` · أقرب فرع: ${row.branches.name}` : ""}` : "مش مشاركنا موقعك. ده اختياري تمامًا."}</p>
       <div className="flex gap-3"><button onClick={gps} className="flex-1 border border-espresso font-bold py-3">{has ? "حدّث موقعي" : "شارك موقعي التقريبي"}</button>{row && <button onClick={clear} className="px-4 text-sm underline text-roast">امسح</button>}</div>
       {msg && <p role="status" className="text-sm text-caramel font-bold">{msg}</p>}</div>);

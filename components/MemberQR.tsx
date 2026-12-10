@@ -27,7 +27,7 @@ export default function MemberQR({ id, compact = false }: { id: string; compact?
   return (
     <>
       <section className={`rounded-[2rem] bg-white border border-line shadow-card text-center ${compact ? "p-5" : "p-7"}`}>
-        <h2 className="font-bold text-lg">كود حسابك</h2><p className="mt-1 text-sm text-roast leading-6">اعرض الكود للكاشير وقت الحساب، وهو هيسجّل فاتورتك ونقاطك.</p>
+        <h2 className="font-black text-lg">كود حسابك</h2><p className="mt-1 text-sm text-roast leading-6">اعرض الكود للكاشير وقت الحساب، وهو هيسجّل فاتورتك ونقاطك.</p>
         <div className="mt-4 inline-block rounded-3xl bg-white p-4 border border-line min-h-[212px] min-w-[212px] grid place-items-center">
           {tok ? <QRCodeSVG value={QR_PREFIX + tok} size={compact ? 180 : 220} /> : err ? <p role="alert" className="text-sm text-caramel font-bold max-w-[180px]">{err}</p> : <span className="text-roast text-sm">بنجهّز الكود...</span>}</div>
         <p className="mt-3 text-xs text-roast/70">الكود بيتجدّد لوحده، ومتشاركوش مع حد.</p>
@@ -35,11 +35,11 @@ export default function MemberQR({ id, compact = false }: { id: string; compact?
       </section>
       {inv && <div className="fixed inset-0 z-50 bg-espresso/80 grid place-items-center p-5" role="dialog" aria-modal>
         <div className="bg-white rounded-3xl w-full max-w-sm overflow-hidden">
-          <div className="bg-espresso text-cream p-5 text-center"><p className="text-brass text-sm font-bold">اتسجّلت فاتورتك</p><p className="mt-1 text-5xl font-bold num">+<Counter to={inv.points_earned ?? 0} /></p><p className="text-sm text-cream/70">نقطة اتضافت لرصيدك</p></div>
+          <div className="bg-espresso text-cream p-5 text-center"><p className="text-brass text-sm font-bold">اتسجّلت فاتورتك</p><p className="mt-1 text-5xl font-black num">+<Counter to={inv.points_earned ?? 0} /></p><p className="text-sm text-cream/70">نقطة اتضافت لرصيدك</p></div>
           <div className="p-5 text-sm"><ul className="space-y-1.5">{inv.invoice_items.map((i, k) => <li key={k} className="flex justify-between"><span>{i.name} {i.grams ? `· ${KG(i.grams)}` : `× ${ar(i.qty)}`}</span><span className="num text-roast">{ar(i.price * i.qty)} ج</span></li>)}</ul>
             {inv.discount > 0 && <p className="mt-3 flex justify-between text-caramel font-bold"><span>خصم النقاط</span><span className="num">- {ar(inv.discount)} ج</span></p>}
-            <p className="mt-3 pt-3 border-t border-dashed border-roast/30 flex justify-between font-bold text-base"><span>الإجمالي</span><span className="num">{ar(inv.total - inv.discount)} ج</span></p>
+            <p className="mt-3 pt-3 border-t border-dashed border-roast/30 flex justify-between font-black text-base"><span>الإجمالي</span><span className="num">{ar(inv.total - inv.discount)} ج</span></p>
             <p className="mt-3 rounded-xl bg-sand p-3 flex justify-between font-bold"><span>رصيدك دلوقتي</span><span className="num">{ar(bal)} نقطة</span></p></div>
-          <div className="px-5 pb-5 flex gap-2"><button onClick={() => setInv(null)} className="flex-1 bg-espresso text-cream font-bold py-3.5">تمام</button><Link href="/history" className="flex-1 border border-espresso font-bold py-3.5 text-center">محفظتي</Link></div></div></div>}
+          <div className="px-5 pb-5 flex gap-2"><button onClick={() => setInv(null)} className="flex-1 bg-espresso text-cream font-black py-3.5">تمام</button><Link href="/history" className="flex-1 border border-espresso font-bold py-3.5 text-center">محفظتي</Link></div></div></div>}
     </>);
 }

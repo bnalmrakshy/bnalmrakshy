@@ -28,7 +28,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   return (
     <main className="min-h-[80vh] px-6 py-14 max-w-md mx-auto">
       <Logo size={56} />
-      <h1 className="text-4xl font-bold mt-2">{reg ? "ابدأ الستريك" : "أهلًا بيك تاني"}</h1>
+      <h1 className="text-4xl font-black mt-2">{reg ? "ابدأ الستريك" : "أهلًا بيك تاني"}</h1>
       
       <form onSubmit={submit} className="mt-10 space-y-7">
         {reg && <input className={inp} placeholder="اسمك" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} maxLength={24} />}

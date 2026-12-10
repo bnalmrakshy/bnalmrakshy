@@ -21,7 +21,7 @@ const Head = ({ t, to, l }: { t: string; to?: string; l?: string }) => <div clas
 function Ticket({ pts, earned }: { pts: number; earned: number }) {
   const idx = LEVELS.reduce((a, l, i) => (earned >= l.min ? i : a), 0); const nxt = LEVELS[idx + 1];
   return (
-    <div className="ticket relative w-full max-w-sm lg:mr-auto bg-white text-espresso rounded-lg p-6 shadow-lift">
+    <div className="ticket relative w-full max-w-sm lg:mr-auto bg-white text-espresso rounded-xl p-6 shadow-lift">
       <p className="text-sm text-roast">رصيد نقاطك</p>
       <p className="font-display text-6xl font-bold leading-tight num"><Counter to={pts} /></p>
       <p className="text-sm font-semibold text-brand num">بتساوي {ar(Math.floor(pts / 10))} جنيه خصم</p>
@@ -55,12 +55,12 @@ export default function Home() {
     <main className="pb-6">
       <div className={w + " pt-4 lg:pt-8"}>
         <section className="relative overflow-hidden rounded-2xl bg-brand text-white">
-          <CoffeePattern id="cp-hero" size={180} className="text-white/[.07]" />
+          <CoffeePattern id="cp-hero" className="text-white/[.12]" />
           <div className="relative grid lg:grid-cols-[1.3fr_1fr] items-center gap-10 px-6 py-10 sm:px-10 lg:px-14 lg:py-16 min-h-[22rem]">
             <div className="hero-in">
               <p className="text-white/75 font-medium">{me ? `${greet()} يا ${me.display_name}` : greet()}</p>
-              <h1 className="mt-3 text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.3]">{staff ? "لوحة التشغيل" : "قهوة المراكشي لحد بابك"}</h1>
-              <p className="mt-5 max-w-xl text-lg leading-9 text-white/80">{staff ? "افتح شيفتك، تابع طلبات التوصيل، أو راجع المكتب." : "اطلب من المنيو أو من الفرع، وكل ١٠ نقط بتتحوّل لجنيه خصم على طلبك الجاي."}</p>
+              <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.25]">{staff ? "لوحة التشغيل" : "قهوة المراكشي لحد بابك"}</h1>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-white/85">{staff ? "افتح شيفتك، تابع طلبات التوصيل، أو راجع المكتب." : "اطلب من المنيو أو من الفرع، وكل ١٠ نقط بتتحوّل لجنيه خصم على طلبك الجاي."}</p>
               <div className="mt-8 flex flex-wrap gap-3">{staff ? <><Link href="/pos" className="bg-white text-espresso font-bold px-7 py-3.5 active:scale-95 transition">الكاشير</Link><Link href="/delivery" className="border border-white/50 font-semibold px-7 py-3.5 active:scale-95 transition">التوصيل</Link><Link href="/office" className="border border-white/50 font-semibold px-7 py-3.5 active:scale-95 transition">المكتب</Link></>
                 : <><Link href="/menu" className="bg-saffron text-espresso font-bold px-8 py-3.5 active:scale-95 transition">شوف المنيو</Link>{!me && ready && <Link href="/register" className="border border-white/50 font-semibold px-8 py-3.5 active:scale-95 transition">اعمل حساب</Link>}</>}</div>
             </div>

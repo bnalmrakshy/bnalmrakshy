@@ -27,6 +27,6 @@ export function CartBar() {
   if (!count || HIDE.some(x => p.startsWith(x))) return null;
   return (
     <Link href="/cart" className="lg:hidden fixed z-40 inset-x-3 bottom-[84px] mx-auto max-w-lg bg-brand text-white rounded-xl shadow-lift px-5 py-3.5 flex items-center justify-between active:scale-[.98] transition">
-      <span className="flex items-center gap-3"><span className="min-w-7 h-7 px-1 rounded-full bg-saffron text-espresso text-sm font-bold grid place-items-center num">{ar(count)}</span><span className="font-bold">عرض السلة</span></span><span className="font-bold num">{ar(total)} ج</span>
+      <span className="flex items-center gap-3"><span className="min-w-7 h-7 px-1 rounded-full bg-saffron text-espresso text-sm font-bold grid place-items-center num">{ar(count)}</span><span className="font-bold">عرض السلة</span></span><span className="font-black num">{ar(total)} ج</span>
     </Link>);
 }

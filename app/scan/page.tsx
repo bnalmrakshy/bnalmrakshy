@@ -36,7 +36,7 @@ function Scanner() {
   }, []);
   return (
     <main className="bg-espresso text-cream min-h-[85vh] px-6 py-10 text-center">
-      <h1 className="text-3xl font-bold">سجّل زيارتك</h1>
+      <h1 className="text-3xl font-black">سجّل زيارتك</h1>
       <p className="mt-2 text-cream/70 leading-7">وجّه الكاميرا على الكود اللي عند الكاشير.</p>
       {err ? <p role="alert" className="mt-10 leading-8 text-brass">{err}</p> : (
         <div className="relative mt-8 mx-auto max-w-sm aspect-square overflow-hidden bg-black">

@@ -28,7 +28,7 @@ export default function LocationPrompt() {
   return (
     <div className="fixed inset-0 z-[60] bg-espresso/60 grid items-end lg:place-items-center" role="dialog" aria-modal>
       <div className="bg-white w-full lg:max-w-md rounded-t-[2rem] lg:rounded-[2rem] p-6 space-y-4">
-        <h2 className="text-xl font-bold">تحب نوصلك أسرع؟</h2>
+        <h2 className="text-xl font-black">تحب نوصلك أسرع؟</h2>
         <p className="text-sm text-roast leading-7">لو سمحت لنا نعرف منطقتك تقريبًا، نقدر نعرض لك أقرب فرع ونجهّز خدمة التوصيل. بنحفظ موقع تقريبي بس (مش عنوانك بالظبط)، وتقدر تمسحه في أي وقت من حسابك. <Link href="/privacy" className="underline font-bold">إزاي بنستخدم بياناتك؟</Link></p>
         <button disabled={busy} onClick={gps} className="w-full bg-espresso text-cream font-bold py-3.5 disabled:opacity-50">{busy ? "لحظة..." : "السماح بالموقع التقريبي"}</button>
         {areas.length > 0 && <div className="flex gap-2"><select value={area} onChange={e => setArea(e.target.value)} className="flex-1"><option value="">أو اختار منطقتك</option>{areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select><button disabled={!area || busy} onClick={pick} className="border border-espresso font-bold px-5 disabled:opacity-40">تمام</button></div>}

@@ -106,7 +106,7 @@ function Pos({ me }: { me: Me }) {
   }
   async function cancel() { if (!inv) return; const r = await sb.rpc("cancel_invoice", { inv_id: inv.id }); if (r.error) return setMsg(why(r.error.message)); setInv(null); setSt(null); setMember(null); setUsePts(false); setMsg("اتلغت الفاتورة."); }
   async function addCust() { if (!nc.name.trim()) return; const r = await sb.rpc("add_customer", { p_name: nc.name, p_phone: nc.phone || null }); if (r.error) return setMsg(why(r.error.message)); setNc({ name: "", phone: "" }); await loadCusts(); setCust(String(r.data)); }
-  const memberBox = member ? <div className="rounded-2xl bg-espresso text-cream p-3 text-right"><div className="flex items-center justify-between"><div><p className="text-xs text-brass font-bold">عميل المراكشي</p><p className="font-bold">{member.name}</p></div><button onClick={() => { setMember(null); setUsePts(false); }} className="text-xs underline text-cream/70">شيل</button></div>
+  const memberBox = member ? <div className="rounded-2xl bg-espresso text-cream p-3 text-right"><div className="flex items-center justify-between"><div><p className="text-xs text-brass font-bold">عميل المراكشي</p><p className="font-black">{member.name}</p></div><button onClick={() => { setMember(null); setUsePts(false); }} className="text-xs underline text-cream/70">شيل</button></div>
     <p className="mt-1 text-sm num">رصيده {ar(member.balance)} نقطة = {ar(Math.floor(member.balance / member.rate))} ج</p>
     {maxDisc > 0 && <label className="mt-2 flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={usePts} onChange={e => setUsePts(e.target.checked)} />العميل عايز يستبدل نقاطه (خصم {ar(maxDisc)} ج)</label>}</div>
     : <button onClick={() => setScanning(true)} className="w-full border border-espresso py-3 font-semibold hover:bg-sand active:scale-[.98] transition">امسح كود حساب العميل</button>;
@@ -114,8 +114,8 @@ function Pos({ me }: { me: Me }) {
   const banner = !online && <p role="alert" className="mb-3 rounded-xl bg-caramel text-white px-4 py-3 text-sm font-bold">مفيش اتصال بالإنترنت. تقدر تسجّل بيع كاش أوفلاين وهيتبعت لما النت يرجع.</p>;
   if (shift === undefined) return <main className="min-h-[60vh] grid place-items-center text-roast">لحظة...</main>;
   if (!shift) return (
-    <main className="mx-auto max-w-md px-5 pt-8"><h1 className="text-3xl font-bold">الكاشير</h1>{banner}
-      {summary && <div className="mt-4 rounded-3xl bg-espresso text-cream p-5"><p className="font-bold text-lg">اتقفل الشيفت</p><p className="text-sm text-cream/70 mt-1 num">{M(summary.count)} فاتورة</p>
+    <main className="mx-auto max-w-md px-5 pt-8"><h1 className="text-3xl font-black">الكاشير</h1>{banner}
+      {summary && <div className="mt-4 rounded-3xl bg-espresso text-cream p-5"><p className="font-black text-lg">اتقفل الشيفت</p><p className="text-sm text-cream/70 mt-1 num">{M(summary.count)} فاتورة</p>
         {(summary.by_method ?? []).map((x: any) => <p key={x.method} className="flex justify-between text-sm mt-2"><span>{METHOD[x.method] ?? x.method} ({M(x.n)})</span><b className="num">{M(x.amount)} ج</b></p>)}
         <p className="mt-3 pt-3 border-t border-white/20 flex justify-between text-sm"><span>الفرق في الكاش</span><b className="num">{M(summary.diff)} ج</b></p></div>}
       <p className="text-roast mt-4">افتح الشيفت بتاعك عشان تبدأ تبيع.</p>
@@ -126,7 +126,7 @@ function Pos({ me }: { me: Me }) {
   return (
     <main className="mx-auto max-w-[110rem] px-4 lg:px-8 pt-4 pb-28 lg:pb-8">
       {banner}
-      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap"><p className="font-bold">شيفت #{ar(shift.id)} · {me.display_name} <span className="text-xs text-roast font-normal">من {new Date(shift.opened_at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></p>
+      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap"><p className="font-black">شيفت #{ar(shift.id)} · {me.display_name} <span className="text-xs text-roast font-normal">من {new Date(shift.opened_at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></p>
         <div className="flex items-center gap-4"><span className="rounded-full bg-sand px-3 py-1.5 text-xs font-bold num">{M(stats.n)} فاتورة · {M(stats.sum)} ج</span>{queue.length > 0 && <button onClick={() => setShowQ(true)} className="rounded-lg bg-caramel text-white px-3 py-1.5 text-xs font-bold num">{M(queue.length)} مستني مزامنة{queue.some(x => x.err) ? " · فيه مشكلة" : ""}</button>}<Link href="/delivery" className="text-sm underline font-bold">التوصيل</Link><button onClick={() => setClosing(true)} className="text-sm underline font-bold">قفل الشيفت</button></div></div>
       {msg && <p role="status" className="mb-3 rounded-xl bg-espresso text-cream px-4 py-3 text-sm font-bold break-words">{msg}</p>}
       <div className="lg:grid lg:grid-cols-[1fr_24rem] xl:grid-cols-[10.5rem_1fr_27rem] lg:gap-6 lg:items-start">
@@ -136,8 +136,8 @@ function Pos({ me }: { me: Me }) {
           <div className="flex gap-2 overflow-x-auto no-scrollbar mt-3 xl:hidden"><button onClick={() => setCat("")} className={chip(!cat)}>الكل</button>{cats.map(c => <button key={c} onClick={() => setCat(c)} className={chip(cat === c)}>{c}</button>)}</div>
           <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2 2xl:grid-cols-4 min-[1800px]:grid-cols-5">{shown.map(i => (
             <button key={i.id} disabled={!!inv} onClick={() => i.unit === "gram" ? openGram(i) : bump(i.id, 1)} className="relative rounded-lg border border-line bg-white p-3 text-right min-h-[92px] hover:border-brand active:scale-95 transition disabled:opacity-40">
-              <span className="block font-bold text-sm leading-5">{i.name}</span><span className="block mt-1 font-bold num">{M(i.price)} ج{i.unit === "gram" && <span className="text-[11px] font-bold text-roast"> / {i.base_qty === 1000 ? "كجم" : KG(i.base_qty)}</span>}</span>{i.low && <span className="block text-[10px] font-bold text-caramel mt-0.5">قرب يخلص ({i.unit === "gram" ? KG(i.avail_g) : M(i.stock)})</span>}
-              {(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-brand text-white text-xs font-bold grid place-items-center num">{ar(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id])}</span>}</button>))}</div>
+              <span className="block font-bold text-sm leading-5">{i.name}</span><span className="block mt-1 font-black num">{M(i.price)} ج{i.unit === "gram" && <span className="text-[11px] font-bold text-roast"> / {i.base_qty === 1000 ? "كجم" : KG(i.base_qty)}</span>}</span>{i.low && <span className="block text-[10px] font-bold text-caramel mt-0.5">قرب يخلص ({i.unit === "gram" ? KG(i.avail_g) : M(i.stock)})</span>}
+              {(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id] ?? 0) > 0 && <span className="absolute top-2 left-2 min-w-6 h-6 px-1 rounded-full bg-brand text-white text-xs font-black grid place-items-center num">{ar(i.unit === "gram" ? glines.filter(x => x.id === i.id).length : cart[i.id])}</span>}</button>))}</div>
           {items.length === 0 && <p className="mt-6 text-roast">مفيش أصناف. أضفها من المكتب.</p>}
         </section>
         <aside id="pos-cart" className="mt-5 lg:mt-0 scroll-mt-20 lg:sticky lg:top-20 rounded-xl border border-line p-5 bg-white">
@@ -187,7 +187,7 @@ function Pos({ me }: { me: Me }) {
           <div className="mt-2 flex gap-3 text-sm">{s.err && <button onClick={() => saveQ(queue.map(x => x.id === s.id ? { ...x, err: undefined } : x))} className="font-semibold text-brand underline">جرّب تاني</button>}<button onClick={() => { if (confirm("تشيل البيع ده من القايمة؟ مش هيتسجل على السيرفر.")) saveQ(queue.filter(x => x.id !== s.id)); }} className="text-caramel underline">شيل</button></div></li>)}</ul>}
       </div></div>}
       {gm && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-end sm:place-items-center" role="dialog" aria-modal><div className="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
-        <div><h2 className="text-xl font-bold">{gm.i.name}</h2><p className="text-xs text-roast num">السعر {M(gm.i.price)} ج لكل {KG(gm.i.base_qty)}{gm.i.avail_g != null ? ` · المتاح ${KG(gm.i.avail_g)}` : ""}</p></div>
+        <div><h2 className="text-xl font-black">{gm.i.name}</h2><p className="text-xs text-roast num">السعر {M(gm.i.price)} ج لكل {KG(gm.i.base_qty)}{gm.i.avail_g != null ? ` · المتاح ${KG(gm.i.avail_g)}` : ""}</p></div>
         <div className="flex flex-wrap gap-2">{Array.from(new Set([100, 250, 500, 1000, gm.i.base_qty || 1000])).sort((a, b) => a - b).map(g => <button key={g} onClick={() => setGrams(String(g))} className={chip(+gm.g === g)}>{KG(g)}</button>)}</div>
         <label className="block text-sm font-bold">الوزن بالجرام<input type="number" inputMode="numeric" min={1} className="mt-1.5 w-full text-lg" value={gm.g} onChange={e => setGrams(e.target.value)} />{+gm.g >= 1000 && <span className="text-xs text-roast font-normal">= {KG(+gm.g)}</span>}</label>
         <label className="block text-sm font-bold">السعر اللي هتحاسب بيه (ج)<input type="number" inputMode="numeric" min={1} className="mt-1.5 w-full text-lg" value={gm.p} onChange={e => setGm({ ...gm, p: e.target.value, edited: true })} /></label>
@@ -196,7 +196,7 @@ function Pos({ me }: { me: Me }) {
         <div className="flex gap-3"><button onClick={saveGram} className={btn + " flex-1 py-3.5"}>{gm.key ? "حفظ" : "إضافة للفاتورة"}</button><button onClick={() => { setGm(null); setMsg(""); }} className="flex-1 border border-espresso py-3.5 font-bold">إلغاء</button></div></div></div>}
       {scanning && <QrScanModal title="امسح كود العميل" hint="اطلب منه يفتح «كودي» في التطبيق" onResult={onScan} onClose={() => setScanning(false)} />}
       {closing && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-center p-6" role="dialog" aria-modal><form onSubmit={closeShift} className="bg-white p-6 w-full max-w-sm space-y-4 rounded-3xl">
-        <h2 className="text-xl font-bold">قفل الشيفت</h2>{inv && <p className="text-xs text-roast">فيه فاتورة مفتوحة، هتتلغي لو محدش مسحها.</p>}<label className="block text-sm font-bold">عدّ الكاش اللي في الدُرج واكتب المبلغ (ج)<input type="number" min={0} className="mt-1.5 w-full" value={counted} onChange={e => setCounted(e.target.value)} /></label>
+        <h2 className="text-xl font-black">قفل الشيفت</h2>{inv && <p className="text-xs text-roast">فيه فاتورة مفتوحة، هتتلغي لو محدش مسحها.</p>}<label className="block text-sm font-bold">عدّ الكاش اللي في الدُرج واكتب المبلغ (ج)<input type="number" min={0} className="mt-1.5 w-full" value={counted} onChange={e => setCounted(e.target.value)} /></label>
         {msg && <p className="text-caramel text-sm font-bold">{msg}</p>}<div className="flex gap-3"><button disabled={off} className={btn + " flex-1"}>قفل</button><button type="button" onClick={() => { setClosing(false); setMsg(""); }} className="flex-1 border border-espresso py-2.5">إلغاء</button></div></form></div>}
     </main>);
 }

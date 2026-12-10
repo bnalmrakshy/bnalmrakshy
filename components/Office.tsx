@@ -115,12 +115,12 @@ export function PurchasesPanel() {
         <label className="text-xs">{l.g ? "الكمية (كجم)" : "الكمية"}<input type="number" min={l.g ? 0.001 : 1} step={l.g ? 0.05 : 1} className="w-24 block" value={l.qty} onChange={e => upd(l.id, "qty", +e.target.value)} /></label>
         <label className="text-xs">{l.g ? "سعر الكيلو" : "سعر الوحدة"}<input type="number" min={0} className="w-24 block" value={l.cost} onChange={e => upd(l.id, "cost", +e.target.value)} /></label>
         <button onClick={() => setLines(ls => ls.filter(x => x.id !== l.id))} className="underline text-caramel text-sm">شيل</button></li>)}</ul>
-      <div className="mt-3 grid md:grid-cols-3 gap-2 items-end"><p className="font-bold text-2xl num">{M(total)} ج</p>
+      <div className="mt-3 grid md:grid-cols-3 gap-2 items-end"><p className="font-black text-2xl num">{M(total)} ج</p>
         <label className="text-xs">المدفوع دلوقتي<input type="number" min={0} className="block w-full" value={f.paid} onChange={e => setF({ ...f, paid: e.target.value })} /></label>
         <select value={f.acct} onChange={e => setF({ ...f, acct: e.target.value })}><option value="">من أي حساب؟</option>{(accts as any[]).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
       <p className="text-xs text-roast mt-2">اللي مش مدفوع بيتسجل على المورد كمستحق.</p>
       <button disabled={!lines.length} onClick={submit} className={btn + " w-full mt-3 py-3.5"}>سجّل</button><Msg t={msg} />
-      <h3 className="mt-8 font-bold">آخر العمليات</h3><ul className="mt-2 space-y-2">{(rec as any[]).map(p => <li key={p.id} className={card + " flex justify-between gap-3 text-sm"}><span className="min-w-0">{p.kind === "purchase" ? "مشتريات" : "مرتجع"} · {p.suppliers?.name}</span><span className="num">{M(p.total)} ج · {T(p.created_at)}</span></li>)}</ul>
+      <h3 className="mt-8 font-black">آخر العمليات</h3><ul className="mt-2 space-y-2">{(rec as any[]).map(p => <li key={p.id} className={card + " flex justify-between gap-3 text-sm"}><span className="min-w-0">{p.kind === "purchase" ? "مشتريات" : "مرتجع"} · {p.suppliers?.name}</span><span className="num">{M(p.total)} ج · {T(p.created_at)}</span></li>)}</ul>
     </section>);
 }
 
@@ -134,7 +134,7 @@ export function PartiesPanel() {
       <div className="flex gap-2">{[["customers", "العملاء"], ["suppliers", "الموردين"]].map(([k, l]) => <button key={k} onClick={() => setTab(k as any)} className={`flex-1 py-2.5 rounded-xl font-bold ${tab === k ? "bg-espresso text-cream" : "bg-sand text-roast"}`}>{l}</button>)}</div>
       <form onSubmit={add} className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-2"><input placeholder="الاسم" value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} /><input placeholder="الموبايل" value={nw.phone} onChange={e => setNw({ ...nw, phone: e.target.value })} /><button className={btn}>إضافة</button></form><Msg t={msg} />
       <ul className="mt-4 space-y-2">{(rows as any[]).length === 0 ? <p className="text-roast">لسه مفيش.</p> : (rows as any[]).map(r => <li key={r.id} className={card + " flex justify-between items-center gap-3"}><span className="min-w-0"><b>{r.name}</b> <span className="text-xs text-roast">{r.phone}</span></span>
-        <span className={`font-bold num ${Number(r.balance) !== 0 ? "text-caramel" : ""}`}>{tab === "customers" ? "عليه" : "له"} {M(r.balance)} ج</span></li>)}</ul>
+        <span className={`font-black num ${Number(r.balance) !== 0 ? "text-caramel" : ""}`}>{tab === "customers" ? "عليه" : "له"} {M(r.balance)} ج</span></li>)}</ul>
     </section>);
 }
 
@@ -151,16 +151,16 @@ export function TreasuryPanel() {
   const parties = f.ptype === "customer" ? cus : f.ptype === "supplier" ? sup : [];
   return (
     <section>
-      <div className="grid sm:grid-cols-3 gap-3">{(bal as any[]).map(a => <div key={a.id} className="rounded-2xl bg-espresso text-cream p-4"><p className="text-xs text-cream/60">{a.name}</p><p className="text-2xl font-bold num">{M(a.balance)} ج</p></div>)}</div>
+      <div className="grid sm:grid-cols-3 gap-3">{(bal as any[]).map(a => <div key={a.id} className="rounded-2xl bg-espresso text-cream p-4"><p className="text-xs text-cream/60">{a.name}</p><p className="text-2xl font-black num">{M(a.balance)} ج</p></div>)}</div>
       <div className="mt-2 flex gap-2"><input placeholder="حساب جديد (بنك/محفظة)" value={na.name} onChange={e => setNa({ ...na, name: e.target.value })} /><select value={na.kind} onChange={e => setNa({ ...na, kind: e.target.value })}><option value="bank">بنك</option><option value="wallet">محفظة</option><option value="cash">كاش</option></select><button onClick={addAcc} className={btn}>+</button></div>
-      <h3 className="mt-8 font-bold">سند جديد</h3>
+      <h3 className="mt-8 font-black">سند جديد</h3>
       <div className="mt-2 flex gap-2">{[["in", "سند قبض"], ["out", "سند صرف"]].map(([k, l]) => <button key={k} onClick={() => setF({ ...f, kind: k })} className={`flex-1 py-2.5 rounded-xl font-bold ${f.kind === k ? "bg-espresso text-cream" : "bg-sand text-roast"}`}>{l}</button>)}</div>
       <div className="mt-2 grid md:grid-cols-4 gap-2"><select value={f.acct} onChange={e => setF({ ...f, acct: e.target.value })}><option value="">الحساب</option>{(bal as any[]).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
         <input type="number" min={0} placeholder="المبلغ" value={f.amount} onChange={e => setF({ ...f, amount: e.target.value })} />
         <select value={f.ptype} onChange={e => setF({ ...f, ptype: e.target.value, pid: "" })}><option value="other">أخرى (مصروفات/إيراد)</option><option value="customer">عميل</option><option value="supplier">مورد</option></select>
         {f.ptype !== "other" ? <select value={f.pid} onChange={e => setF({ ...f, pid: e.target.value })}><option value="">اختار</option>{(parties as any[]).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select> : <input placeholder="البيان" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} />}</div>
       <button disabled={!f.acct || !f.amount} onClick={voucher} className={btn + " w-full mt-2 py-3"}>سجّل السند</button><Msg t={msg} />
-      <h3 className="mt-8 font-bold">آخر الحركات</h3><ul className="mt-2 space-y-2">{(tx as any[]).map((t, k) => <li key={k} className={card + " flex justify-between text-sm"}><span>{t.accounts?.name} · {t.kind}{t.note ? ` · ${t.note}` : ""}</span><span className={`num font-bold ${t.amount < 0 ? "text-caramel" : ""}`}>{M(t.amount)} · <span className="text-roast font-normal">{T(t.created_at)}</span></span></li>)}</ul>
+      <h3 className="mt-8 font-black">آخر الحركات</h3><ul className="mt-2 space-y-2">{(tx as any[]).map((t, k) => <li key={k} className={card + " flex justify-between text-sm"}><span>{t.accounts?.name} · {t.kind}{t.note ? ` · ${t.note}` : ""}</span><span className={`num font-black ${t.amount < 0 ? "text-caramel" : ""}`}>{M(t.amount)} · <span className="text-roast font-normal">{T(t.created_at)}</span></span></li>)}</ul>
     </section>);
 }
 
@@ -182,16 +182,16 @@ export function ReportsPanel() {
       <Msg t={msg} />{busy && !d && <p className="mt-4 text-roast">بنحمّل...</p>}
       {d && <>
         <div className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-3">{[["المبيعات (بعد الخصم)", s.sales], ["عدد الفواتير", s.count, 1], ["متوسط الفاتورة", s.count ? s.sales / s.count : 0], ["خصم النقاط", s.discount], ["التكلفة", s.cost], ["الربح التقديري", s.sales - s.cost]].map(([l, v, n]) =>
-          <div key={l as string} className="rounded-2xl bg-espresso text-cream p-4"><p className="text-xs text-cream/60">{l}</p><p className="text-2xl font-bold num">{M(v)}{n ? "" : " ج"}</p></div>)}</div>
+          <div key={l as string} className="rounded-2xl bg-espresso text-cream p-4"><p className="text-xs text-cream/60">{l}</p><p className="text-2xl font-black num">{M(v)}{n ? "" : " ج"}</p></div>)}</div>
         <div className="mt-6 grid lg:grid-cols-2 gap-4">
-          <div className={card}><h3 className="font-bold">طرق الدفع</h3>{d.by_method.length === 0 ? <p className="text-sm text-roast mt-2">لا بيانات.</p> : d.by_method.map((x: any) => <div key={x.method} className="mt-3"><div className="flex justify-between text-sm"><span>{METHOD[x.method] ?? x.method} ({M(x.n)})</span><b className="num">{M(x.amount)} ج</b></div><div className="h-2 rounded-full bg-white mt-1"><div className="h-full rounded-full bg-brass" style={{ width: `${(Number(x.amount) / mx) * 100}%` }} /></div></div>)}</div>
-          <div className={card}><h3 className="font-bold">الكاشير</h3>{d.by_cashier.length === 0 ? <p className="text-sm text-roast mt-2">لا بيانات.</p> : d.by_cashier.map((x: any) => <div key={x.cashier} className="mt-2 flex justify-between text-sm"><span>{x.cashier} ({M(x.n)} فاتورة)</span><b className="num">{M(x.amount)} ج</b></div>)}</div>
-          <div className={card}><h3 className="font-bold">أكتر الأصناف مبيعًا</h3>{d.items.slice(0, 10).map((x: any) => <div key={x.name} className="mt-2 flex justify-between text-sm"><span>{x.name} × {M(x.qty)}</span><b className="num">{M(x.revenue)} ج</b></div>)}{d.items.length === 0 && <p className="text-sm text-roast mt-2">لا بيانات.</p>}</div>
-          <div className={card}><h3 className="font-bold">الخزن والأرصدة</h3>{d.treasury.map((x: any) => <div key={x.name} className="mt-2 flex justify-between text-sm"><span>{x.name}</span><b className="num">{M(x.balance)} ج</b></div>)}
+          <div className={card}><h3 className="font-black">طرق الدفع</h3>{d.by_method.length === 0 ? <p className="text-sm text-roast mt-2">لا بيانات.</p> : d.by_method.map((x: any) => <div key={x.method} className="mt-3"><div className="flex justify-between text-sm"><span>{METHOD[x.method] ?? x.method} ({M(x.n)})</span><b className="num">{M(x.amount)} ج</b></div><div className="h-2 rounded-full bg-white mt-1"><div className="h-full rounded-full bg-brass" style={{ width: `${(Number(x.amount) / mx) * 100}%` }} /></div></div>)}</div>
+          <div className={card}><h3 className="font-black">الكاشير</h3>{d.by_cashier.length === 0 ? <p className="text-sm text-roast mt-2">لا بيانات.</p> : d.by_cashier.map((x: any) => <div key={x.cashier} className="mt-2 flex justify-between text-sm"><span>{x.cashier} ({M(x.n)} فاتورة)</span><b className="num">{M(x.amount)} ج</b></div>)}</div>
+          <div className={card}><h3 className="font-black">أكتر الأصناف مبيعًا</h3>{d.items.slice(0, 10).map((x: any) => <div key={x.name} className="mt-2 flex justify-between text-sm"><span>{x.name} × {M(x.qty)}</span><b className="num">{M(x.revenue)} ج</b></div>)}{d.items.length === 0 && <p className="text-sm text-roast mt-2">لا بيانات.</p>}</div>
+          <div className={card}><h3 className="font-black">الخزن والأرصدة</h3>{d.treasury.map((x: any) => <div key={x.name} className="mt-2 flex justify-between text-sm"><span>{x.name}</span><b className="num">{M(x.balance)} ج</b></div>)}
             <div className="mt-3 pt-3 border-t border-white text-sm space-y-1"><p className="flex justify-between"><span>مستحق على العملاء</span><b className="num">{M(d.balances.customers)} ج</b></p><p className="flex justify-between"><span>مستحق للموردين</span><b className="num">{M(d.balances.suppliers)} ج</b></p>
               <p className="flex justify-between"><span>قيمة المخزون</span><b className="num">{M(d.stock.reduce((a: number, x: any) => a + Number(x.value), 0))} ج</b></p></div></div>
-          <div className={card}><h3 className="font-bold">الشيفتات</h3>{d.shifts.length === 0 ? <p className="text-sm text-roast mt-2">مفيش شيفتات في الفترة.</p> : d.shifts.map((x: any) => <div key={x.id} className="mt-2 text-sm flex justify-between"><span>#{x.id} · {x.cashier_name}</span><span className={`num font-bold ${x.diff && Number(x.diff) !== 0 ? "text-caramel" : ""}`}>{x.closed_at ? `فرق ${M(x.diff)} ج` : "مفتوح"}</span></div>)}</div>
-          <div className={card}><h3 className="font-bold">أصناف خلصت</h3>{d.stock.filter((x: any) => x.stock <= 0).slice(0, 12).map((x: any, k: number) => <p key={k} className="mt-2 text-sm">{x.name} <span className="text-roast num">({M(x.stock)})</span></p>)}{d.stock.every((x: any) => x.stock > 0) && <p className="text-sm text-roast mt-2">مفيش.</p>}</div>
+          <div className={card}><h3 className="font-black">الشيفتات</h3>{d.shifts.length === 0 ? <p className="text-sm text-roast mt-2">مفيش شيفتات في الفترة.</p> : d.shifts.map((x: any) => <div key={x.id} className="mt-2 text-sm flex justify-between"><span>#{x.id} · {x.cashier_name}</span><span className={`num font-bold ${x.diff && Number(x.diff) !== 0 ? "text-caramel" : ""}`}>{x.closed_at ? `فرق ${M(x.diff)} ج` : "مفتوح"}</span></div>)}</div>
+          <div className={card}><h3 className="font-black">أصناف خلصت</h3>{d.stock.filter((x: any) => x.stock <= 0).slice(0, 12).map((x: any, k: number) => <p key={k} className="mt-2 text-sm">{x.name} <span className="text-roast num">({M(x.stock)})</span></p>)}{d.stock.every((x: any) => x.stock > 0) && <p className="text-sm text-roast mt-2">مفيش.</p>}</div>
         </div></>}
     </section>);
 }
