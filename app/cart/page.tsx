@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icons";
+import { KG } from "@/lib/erp";
 import { useCart } from "@/components/Cart";
 import { sb, ar } from "@/lib/supabase";
-const ERR: Record<string, string> = { "area not available": "التوصيل مش متاح للمنطقة دي.", "below minimum": "الطلب أقل من الحد الأدنى للمنطقة دي.", "bad contact": "اكتب العنوان بالتفصيل.", "bad phone": "اكتب رقم موبايل صحيح (مثلًا ٠١٠١٢٣٤٥٦٧٨) عشان الدليفري يتصل بيك.", "bad note": "الرسالة طويلة. اختصرها لـ ٥٠٠ حرف.", "too many open orders": "عندك ٣ طلبات شغّالة. استنى لحد ما يخلصوا.", "delivery closed": "التوصيل مقفول دلوقتي.", "bad item": "فيه صنف في السلة مبقاش متاح. شيله وجرّب." };
+const ERR: Record<string, string> = { "area not available": "التوصيل مش متاح للمنطقة دي.", "below minimum": "الطلب أقل من الحد الأدنى للمنطقة دي.", "bad contact": "اكتب العنوان بالتفصيل.", "bad phone": "اكتب رقم موبايل صحيح (مثلًا ٠١٠١٢٣٤٥٦٧٨) عشان الدليفري يتصل بيك.", "bad weight": "الوزن ده مش متاح دلوقتي. ارجع للمنيو واختار وزن تاني.", "bad note": "الرسالة طويلة. اختصرها لـ ٥٠٠ حرف.", "too many open orders": "عندك ٣ طلبات شغّالة. استنى لحد ما يخلصوا.", "delivery closed": "التوصيل مقفول دلوقتي.", "bad item": "فيه صنف في السلة مبقاش متاح. شيله وجرّب." };
 export default function CartPage() {
   const cart = useCart(); const [areas, setAreas] = useState<any[] | null>(null); const [ds, setDs] = useState<any>(null); const [authed, setAuthed] = useState<boolean | null>(null);
   const [f, setF] = useState({ area: "", address: "", phone: "", note: "" }); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(false); const [done, setDone] = useState<any>(null); const client = useRef("");
@@ -22,7 +23,7 @@ export default function CartPage() {
   const area = areas?.find(a => String(a.id) === f.area); const fee = area?.delivery_fee ?? 0; const total = cart.total + fee;
   async function send() {
     setBusy(true); setMsg("");
-    const r = await sb.rpc("place_order", { p_lines: cart.lines.map(l => ({ id: l.id, qty: l.qty })), p_area: +f.area, p_address: f.address, p_phone: phoneNorm, p_note: f.note.trim() || null, p_client: client.current }); setBusy(false);
+    const r = await sb.rpc("place_order", { p_lines: cart.lines.map(l => (l.g ? { id: l.id, grams: l.g, qty: l.qty } : { id: l.id, qty: l.qty })), p_area: +f.area, p_address: f.address, p_phone: phoneNorm, p_note: f.note.trim() || null, p_client: client.current }); setBusy(false);
     if (r.error) { const known = ERR[Object.keys(ERR).find(k => r.error!.message.includes(k)) ?? ""]; return setMsg(known ?? `حصلت مشكلة، جرّب تاني. لو اتكررت كلّمنا. (تفاصيل: ${r.error.message})`); }
     try { localStorage.setItem("ord_phone", f.phone); localStorage.setItem("ord_addr", f.address); localStorage.setItem("ord_area", f.area); } catch { /* ignore */ }
     cart.clear(); setDone(r.data);
@@ -38,8 +39,8 @@ export default function CartPage() {
     <main className="mx-auto max-w-lg lg:max-w-4xl px-5 lg:px-8 pt-5 pb-44 lg:grid lg:grid-cols-[1fr_22rem] lg:gap-8 lg:items-start">
       <div><h1 className="text-2xl font-black">السلة</h1>
         <ul className="mt-4 space-y-3">{cart.lines.map(l => (
-          <li key={l.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card"><span className="flex-1 min-w-0"><span className="block font-bold leading-6 truncate">{l.name}</span><span className="block text-sm text-roast num">{ar(l.price * l.qty)} ج</span></span>
-            <div className="flex items-center gap-1 rounded-full bg-sand p-1" dir="ltr"><button onClick={() => cart.dec(l.id)} aria-label="نقص" className="w-8 h-8 rounded-full bg-white text-lg active:scale-90">−</button><span className="w-6 text-center font-black num">{ar(l.qty)}</span><button onClick={() => cart.add(l)} aria-label="زوّد" className="w-8 h-8 rounded-full bg-espresso text-cream text-lg active:scale-90">+</button></div></li>))}</ul>
+          <li key={l.key} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card"><span className="flex-1 min-w-0"><span className="block font-bold leading-6 truncate">{l.name}{l.g ? <span className="mr-2 text-sm font-semibold text-brand">{KG(l.g)}</span> : null}</span><span className="block text-sm text-roast num">{ar(l.price * l.qty)} ج</span></span>
+            <div className="flex items-center gap-1 rounded-full bg-sand p-1" dir="ltr"><button onClick={() => cart.dec(l.key)} aria-label="نقص" className="w-8 h-8 rounded-full bg-white text-lg active:scale-90">−</button><span className="w-6 text-center font-black num">{ar(l.qty)}</span><button onClick={() => cart.add(l)} aria-label="زوّد" className="w-8 h-8 rounded-full bg-espresso text-cream text-lg active:scale-90">+</button></div></li>))}</ul>
         <Link href="/menu" className="inline-block mt-3 text-sm font-bold underline">+ ضيف أصناف</Link></div>
       <div className="mt-6 lg:mt-0 space-y-3">
         <div className="rounded-2xl border border-line bg-white p-4 shadow-card space-y-3"><h2 className="font-black">التوصيل</h2>

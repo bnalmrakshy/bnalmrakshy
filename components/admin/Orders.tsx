@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "@/components/admin/ctx";
 import { btn } from "@/components/ui";
 import { sb } from "@/lib/supabase";
-import { M, METHOD } from "@/lib/erp";
+import { M, METHOD, KG } from "@/lib/erp";
 const NEXT: Record<string, [string, string]> = { new: ["preparing", "ابدأ التحضير"], preparing: ["on_way", "خرج للتوصيل"], on_way: ["delivered", "تم التسليم وتحصيل الفلوس"] };
 const LAB: Record<string, string> = { new: "جديد", preparing: "بيتحضّر", on_way: "في الطريق", delivered: "اتسلّم", cancelled: "ملغي" };
 const STEPS = ["new", "preparing", "on_way", "delivered"];
@@ -13,7 +13,7 @@ const wa = (p: string) => { const d = p.replace(/\D/g, ""); return `https://wa.m
 export default function OrdersPanel() {
   const { branch, branches } = useAdmin(); const [rows, setRows] = useState<any[] | null>(null); const [tab, setTab] = useState("open"); const [msg, setMsg] = useState(""); const [busy, setBusy] = useState(""); const [method, setMethod] = useState<Record<string, string>>({}); const [cour, setCour] = useState<Record<string, string>>({}); const [, tick] = useState(0); const prev = useRef(0);
   const load = useCallback(async () => {
-    const r = await sb.from("orders").select("id,order_no,status,total,fee,address,phone,note,created_at,branch_id,courier,payment_method,profiles(display_name),areas(name),order_items(name,qty)").order("created_at", { ascending: false }).limit(150);
+    const r = await sb.from("orders").select("id,order_no,status,total,fee,address,phone,note,created_at,branch_id,courier,payment_method,profiles(display_name),areas(name),order_items(name,qty,grams)").order("created_at", { ascending: false }).limit(150);
     if (r.error) return setMsg("تعذّر تحميل الطلبات: " + r.error.message); setRows(r.data as any[]);
   }, []);
   useEffect(() => { load(); const t = setInterval(() => { load(); tick(x => x + 1); }, 8000); const v = () => document.visibilityState === "visible" && load(); document.addEventListener("visibilitychange", v); return () => { clearInterval(t); document.removeEventListener("visibilitychange", v); }; }, [load]);
@@ -46,7 +46,7 @@ export default function OrdersPanel() {
               <span className="flex gap-1.5"><a href={`tel:${r.phone}`} className="px-3 py-1.5 rounded-lg bg-sand text-xs font-bold num" dir="ltr">{r.phone}</a><a href={wa(r.phone)} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg bg-sand text-xs font-bold">واتساب</a></span></div>
             <p className="text-sm text-roast mt-1.5">{r.areas?.name} — {r.address}</p>{bn(r.branch_id) && branches.length > 1 && <p className="text-xs text-roast/70 mt-0.5">من فرع: {bn(r.branch_id)}</p>}
             {r.note && <div className="mt-3 rounded-lg border-r-4 border-brand bg-brand-soft p-3"><p className="text-xs font-bold text-brand">رسالة العميل</p><p className="mt-1 text-sm leading-6">{r.note}</p></div>}
-            <ul className="mt-3 rounded-xl bg-sand/60 p-3 text-sm space-y-1">{r.order_items.map((i: any, k: number) => <li key={k} className="flex justify-between"><span>{i.name}</span><b className="num">× {M(i.qty)}</b></li>)}</ul>
+            <ul className="mt-3 rounded-xl bg-sand/60 p-3 text-sm space-y-1">{r.order_items.map((i: any, k: number) => <li key={k} className="flex justify-between"><span>{i.name}</span><b className="num">{i.grams ? KG(i.grams) : `× ${M(i.qty)}`}</b></li>)}</ul>
             <p className="mt-2 font-black num">{M(r.total)} ج <span className="text-xs font-normal text-roast">(شامل توصيل {M(r.fee)}){r.payment_method ? ` · ${METHOD[r.payment_method]}` : ""}</span></p>
             {(r.status === "preparing" || r.status === "on_way") && <div className="mt-3 flex gap-2"><input className="flex-1" placeholder="اسم الدليفري" value={cour[r.id] ?? r.courier ?? ""} onChange={e => setCour(c => ({ ...c, [r.id]: e.target.value }))} onBlur={() => saveCourier(r)} /></div>}
             {r.status === "delivered" && r.courier && <p className="text-xs mt-1">الدليفري: <b>{r.courier}</b></p>}

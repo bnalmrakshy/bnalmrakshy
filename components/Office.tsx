@@ -12,7 +12,7 @@ const T = (t: string) => new Date(t).toLocaleString("ar-EG", { timeZone: "Africa
 
 export function ItemsPanel() {
   const [items, reload, err] = useData(() => sb.rpc("admin_items"), []);
-  const [q, setQ] = useState(""); const [catF, setCatF] = useState(""); const [open, setOpen] = useState<number | null>(null); const [msg, setMsg] = useState(""); const [edit, setEdit] = useState<Record<number, any>>({}); const [nw, setNw] = useState({ category: "", name: "", price: "", points: "" }); const [adj, setAdj] = useState<Record<number, number>>({}); const [un, setUn] = useState<Record<number, any>>({});
+  const [q, setQ] = useState(""); const [catF, setCatF] = useState(""); const [wt, setWt] = useState<Record<number, any>>({}); const [open, setOpen] = useState<number | null>(null); const [msg, setMsg] = useState(""); const [edit, setEdit] = useState<Record<number, any>>({}); const [nw, setNw] = useState({ category: "", name: "", price: "", points: "" }); const [adj, setAdj] = useState<Record<number, number>>({}); const [un, setUn] = useState<Record<number, any>>({});
   const all = items as any[]; const bases = all.filter(i => i.unit === "gram" && !i.base_item); const byId = (id: number) => all.find(i => i.id === id);
   // التكلفة بتتعرض للكيلو لأصناف الجرام (بتتخزّن للجرام)
   const dv = (i: any, k: string) => (k === "cost" && i.unit === "gram" ? +(Number(i.cost) * 1000).toFixed(2) : i[k]);
@@ -25,6 +25,14 @@ export function ItemsPanel() {
     setMsg("اتحفظ: " + i.name); setEdit(e => { const n = { ...e }; delete n[i.id]; return n; }); reload();
   }
   async function bump(i: any, sign: 1 | -1) { const g = adj[i.id] ?? 0; if (!g) return; const r = await sb.rpc("add_stock", { p_item: i.id, p_delta: sign * g, p_note: sign > 0 ? "إضافة يدوية" : "خصم يدوي" }); if (r.error) return setMsg("تعذّر تعديل المخزون."); setAdj(a => ({ ...a, [i.id]: 0 })); setMsg(`${sign > 0 ? "اتضاف" : "اتخصم"} ${KG(g)} · ${i.name}`); reload(); }
+  const wv = (i: any) => wt[i.id] ?? { opts: (i.weight_options ?? []).join("، "), custom: i.weight_custom ?? true, min: String(i.weight_min ?? 100), step: String(i.weight_step ?? 50) };
+  const setW = (i: any, k: string, v: any) => setWt(o => ({ ...o, [i.id]: { ...wv(i), [k]: v } }));
+  async function saveW(i: any) {
+    const w = wv(i); const en = (v: string) => v.replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    const opts = en(w.opts).split(/[,،\s]+/).map(Number).filter(n => Number.isFinite(n) && n > 0);
+    const r = await sb.rpc("admin_set_weights", { iid: i.id, p_opts: opts, p_custom: !!w.custom, p_min: Math.round(+en(String(w.min))), p_step: Math.round(+en(String(w.step))) });
+    if (r.error) return setMsg("تعذّر حفظ الأوزان. راجع الأرقام (وزن من ١٠ لـ ٥٠٠٠٠ جرام، وحد أقصى ١٠ أوزان)."); setWt(o => { const n = { ...o }; delete n[i.id]; return n; }); setMsg("اتحفظت أوزان " + i.name); reload();
+  }
   async function saveUnit(i: any) { const u = un[i.id]; if (!u) return; const r = await sb.rpc("admin_set_unit", { iid: i.id, p_unit: u.mode === "piece" ? "piece" : "gram", p_base: u.mode === "linked" ? +u.base || null : null, p_qty: u.mode === "piece" ? 1 : Math.max(1, Math.round(+u.qty || 1)) }); if (r.error) return setMsg("تعذّر تغيير الوحدة (راجع الاختيارات)."); setUn(o => { const n = { ...o }; delete n[i.id]; return n; }); setMsg("اتغيّرت الوحدة: " + i.name); reload(); }
   async function add(e: React.FormEvent) { e.preventDefault(); const r = await sb.rpc("admin_add_item", { cat: nw.category, nm: nw.name, pr: +nw.price, pts: +nw.points }); if (r.error) return setMsg("تعذّرت الإضافة."); setNw({ category: "", name: "", price: "", points: "" }); setMsg("اتضاف. كمّل تكلفته ومخزونه من القايمة."); reload(); }
   async function uploadImg(i: any, file?: File) {
@@ -66,6 +74,12 @@ export function ItemsPanel() {
                   : <><label>الرصيد الحالي (قطعة)<input type="number" className="mt-1 w-full" value={val(i, "stock")} onChange={e => set(i, "stock", e.target.value)} /></label><label>نبّهني لما يقل عن<input type="number" className="mt-1 w-full" value={val(i, "min_stock")} onChange={e => set(i, "min_stock", e.target.value)} /></label></>}</div>
               {isG && <div className="mt-4 max-w-2xl rounded-lg bg-sand p-4"><p className="font-semibold text-sm mb-2">وصلت كمية؟ أو اتخصمت؟ اكتبها هنا من غير ما تلمس الرصيد</p><div className="flex items-end gap-2 flex-wrap"><KgGInput className="flex-1 min-w-[12rem]" value={adj[i.id] ?? 0} onChange={g => setAdj(a => ({ ...a, [i.id]: g }))} />
                 <button disabled={!adj[i.id]} onClick={() => bump(i, 1)} className={btn + " px-4"}>+ إضافة</button><button disabled={!adj[i.id]} onClick={() => bump(i, -1)} className="px-4 py-2.5 border border-espresso font-semibold disabled:opacity-40">− خصم</button></div></div>}</div>}
+            {isG && <div><h4 className="font-bold text-sm mb-1">الأوزان اللي العميل يقدر يطلبها (توصيل)</h4><p className="text-xs text-roast mb-3 leading-5">اكتب الأوزان بالجرام وافصل بينها بفاصلة. العميل هيختار منها، وسعرها بيتحسب من سعر الكيلو.</p>
+              <div className="grid md:grid-cols-2 gap-4 max-w-2xl text-xs">
+                <label className="md:col-span-2">الأوزان الجاهزة (جرام)<input className="mt-1 w-full" dir="ltr" style={{ textAlign: "right" }} placeholder="125، 250، 500، 1000" value={wv(i).opts} onChange={e => setW(i, "opts", e.target.value)} /></label>
+                <label className="md:col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={!!wv(i).custom} onChange={e => setW(i, "custom", e.target.checked)} />يقدر يكتب وزن تاني بنفسه</label>
+                {wv(i).custom && <><label>أقل وزن (جرام)<input type="number" className="mt-1 w-full" value={wv(i).min} onChange={e => setW(i, "min", e.target.value)} /></label><label>الزيادة كل (جرام)<input type="number" className="mt-1 w-full" value={wv(i).step} onChange={e => setW(i, "step", e.target.value)} /></label></>}</div>
+              <button onClick={() => saveW(i)} className="mt-3 px-6 py-2.5 border border-espresso font-semibold hover:bg-sand">حفظ الأوزان</button></div>}
             <div className="flex items-center gap-4 pt-4 border-t border-line"><button onClick={() => save(i)} className={btn + " px-8"}>حفظ التعديلات</button>
               <button onClick={() => setUn(o => ({ ...o, [i.id]: u ? undefined : { mode: derived ? "linked" : isG ? "gram" : "piece", base: i.base_item ?? "", qty: i.base_qty } }))} className="mr-auto text-sm underline text-roast">تغيير طريقة البيع (قطعة أو وزن)</button></div>
             {u && <div className="rounded-lg bg-sand p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs items-end">

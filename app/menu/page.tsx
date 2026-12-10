@@ -4,13 +4,19 @@ import { useEffect, useState } from "react";
 import Icon from "@/components/Icons";
 import Sk from "@/components/Skeleton";
 import { useCart } from "@/components/Cart";
+import WeightSheet from "@/components/WeightSheet";
+import { KG } from "@/lib/erp";
 import { sb, ar } from "@/lib/supabase";
-type It = { id: number; category: string; name: string; price: number; image_url: string | null };
+type It = { id: number; category: string; name: string; price: number; image_url: string | null; unit?: string; base_qty?: number; base_item?: number | null; weight_options?: number[]; weight_custom?: boolean; weight_min?: number; weight_step?: number };
+const isW = (i: It) => i.unit === "gram" && !i.base_item && !!i.base_qty;
+const clean = (n: string) => n.replace(/\s*-\s*١ كجم$/, "");
 export default function Menu() {
-  const cart = useCart(); const [items, setItems] = useState<It[] | null>(null); const [pts, setPts] = useState<number | null>(null); const [err, setErr] = useState(false); const [cat, setCat] = useState(""); const [q, setQ] = useState(""); const [find, setFind] = useState(false);
+  const cart = useCart(); const [items, setItems] = useState<It[] | null>(null); const [pts, setPts] = useState<number | null>(null); const [err, setErr] = useState(false); const [cat, setCat] = useState(""); const [q, setQ] = useState(""); const [find, setFind] = useState(false); const [sheet, setSheet] = useState<It | null>(null);
   useEffect(() => { (async () => {
     const c = new URLSearchParams(location.search).get("cat"); if (c) setCat(c);
-    const r = await sb.from("menu_items").select("id,category,name,price,image_url").order("id"); if (r.error) return setErr(true); setItems(r.data);
+    let r: any = await sb.from("menu_items").select("id,category,name,price,image_url,unit,base_qty,base_item,weight_options,weight_custom,weight_min,weight_step").order("id");
+    if (r.error) r = await sb.from("menu_items").select("id,category,name,price,image_url").order("id"); // لو تحديث الداتابيز لسه ما اتعملش
+    if (r.error) return setErr(true); setItems(r.data);
     const { data: { session } } = await sb.auth.getSession();
     if (session) { const l = await sb.from("points_ledger").select("delta").eq("member_id", session.user.id); if (!l.error) setPts((l.data ?? []).reduce((a, x) => a + x.delta, 0)); }
   })(); }, []);
@@ -45,10 +51,11 @@ export default function Menu() {
             <li key={i.id} className={i.image_url ? "flex sm:block gap-3 rounded-xl bg-white border border-line p-3 sm:p-0 sm:border-0 sm:bg-transparent" : "flex sm:flex-col rounded-xl bg-white border border-line p-4"}>
               {i.image_url && <div className="w-24 h-24 sm:w-full sm:h-auto sm:aspect-[4/3] shrink-0 overflow-hidden rounded-lg bg-sand"><img src={i.image_url} alt={i.name} loading="lazy" decoding="async" className="w-full h-full object-cover" /></div>}
               <div className={`flex-1 min-w-0 flex flex-col justify-between ${i.image_url ? "sm:mt-3" : "gap-3"}`}>
-                <div><p className="font-bold leading-6 sm:text-lg">{i.name}</p>{q && <p className="text-xs text-roast mt-0.5">{i.category}</p>}</div>
-                <div className="mt-2 flex items-center justify-between"><p className="text-xl font-bold num">{ar(i.price)}<span className="text-xs font-semibold mr-1">ج</span></p>
-                  {n === 0 ? <button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label={`ضيف ${i.name}`} className="h-10 px-5 bg-brand text-white font-bold hover:bg-brand-deep active:scale-95 transition">ضيف</button>
+                <div><p className="font-bold leading-6 sm:text-lg">{isW(i) ? clean(i.name) : i.name}</p>{q && <p className="text-xs text-roast mt-0.5">{i.category}</p>}</div>
+                <div className="mt-2 flex items-center justify-between"><p className="text-xl font-bold num">{ar(i.price)}<span className="text-xs font-semibold mr-1">ج{isW(i) ? ` / ${i.base_qty === 1000 ? "كجم" : KG(i.base_qty)}` : ""}</span></p>
+                  {isW(i) ? <button onClick={() => setSheet(i)} className="h-10 px-4 bg-brand text-white font-bold hover:bg-brand-deep active:scale-95 transition">{cart.gcount(i.id) > 0 ? `اختار وزن · ${ar(cart.gcount(i.id))}` : "اختار الوزن"}</button> : n === 0 ? <button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label={`ضيف ${i.name}`} className="h-10 px-5 bg-brand text-white font-bold hover:bg-brand-deep active:scale-95 transition">ضيف</button>
                     : <div className="flex items-center border border-brand rounded-lg overflow-hidden" dir="ltr"><button onClick={() => cart.dec(i.id)} aria-label="نقص" className="w-10 h-10 text-lg text-brand hover:bg-brand-soft active:scale-90">−</button><span className="w-8 text-center font-bold num">{ar(n)}</span><button onClick={() => cart.add({ id: i.id, name: i.name, category: i.category, price: i.price })} aria-label="زوّد" className="w-10 h-10 text-lg bg-brand text-white active:scale-90">+</button></div>}</div></div></li>); })}</ul>}
       </div>
+      {sheet && <WeightSheet item={{ id: sheet.id, name: clean(sheet.name), price: sheet.price, base_qty: sheet.base_qty!, weight_options: sheet.weight_options ?? [250, 500, 1000], weight_custom: sheet.weight_custom ?? true, weight_min: sheet.weight_min ?? 100, weight_step: sheet.weight_step ?? 50 }} onClose={() => setSheet(null)} onAdd={(g, pack) => { cart.add({ id: sheet.id, name: clean(sheet.name), category: sheet.category, price: pack, g }); setSheet(null); }} />}
     </main>);
 }

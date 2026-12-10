@@ -11,6 +11,7 @@ import Overview from "@/components/admin/Overview";
 import Orders from "@/components/admin/Orders";
 import Journal from "@/components/admin/Journal";
 import StockPanel from "@/components/admin/StockPanel";
+import PricingPanel from "@/components/admin/Pricing";
 import { AdminProvider, useAdmin } from "@/components/admin/ctx";
 import { AreasSettings, BranchesSettings, DeliverySettings, SystemSettings } from "@/components/admin/Settings";
 import { ItemsPanel, PartiesPanel, PurchasesPanel, ReportsPanel, SalesPanel, TreasuryPanel } from "@/components/Office";
@@ -18,7 +19,7 @@ type Sub = [string, string];
 const NAV: { k: string; t: string; ic: any; subs: Sub[] }[] = [
   { k: "home", t: "الرئيسية", ic: "home", subs: [["overview", "نظرة عامة"]] },
   { k: "sales", t: "المبيعات", ic: "cart", subs: [["orders", "طلبات التوصيل"], ["invoices", "الفواتير"], ["analytics", "تحليل المبيعات"], ["reports", "جرد وتقارير"]] },
-  { k: "stock", t: "المنيو والمخزون", ic: "box", subs: [["items", "الأصناف والأسعار"], ["branches", "مخزون الفروع"], ["purchases", "استلام بضاعة"], ["parties", "موردين وآجل"]] },
+  { k: "stock", t: "المنيو والمخزون", ic: "box", subs: [["items", "الأصناف والأسعار"], ["pricing", "التسعير والتكلفة"], ["branches", "مخزون الفروع"], ["purchases", "استلام بضاعة"], ["parties", "موردين وآجل"]] },
   { k: "acc", t: "الفلوس", ic: "wallet", subs: [["treasury", "الخزنة والمصروفات"], ["statements", "التقارير المالية"], ["journal", "قيود المحاسب"]] },
   { k: "people", t: "العملاء", ic: "people", subs: [["members", "الأعضاء"], ["insights", "مناطق العملاء"]] },
   { k: "settings", t: "الإعدادات", ic: "user", subs: [["branches", "الفروع"], ["areas", "مناطق التوصيل"], ["delivery", "ساعات التوصيل"], ["system", "نسخ احتياطي"]] },
@@ -31,6 +32,7 @@ const HINT: Record<string, string> = {
   "sales/analytics": "إمتى وإيه أكتر حاجة بتتباع، وأرباحك بالفترة اللي تختارها.",
   "sales/reports": "جرد وتقارير بالتاريخ والكاشير. تقدر تنزّلها كملف.",
   "stock/items": "غيّر سعر أو نقاط أو تكلفة أي صنف، وعدّل الكمية. الأصناف بالكيلو بتتسجّل بالجرام.",
+  "stock/pricing": "مكلّفني كام وهبيعه بكام: عدّل أسعار وتكاليف أصناف كتير مرة واحدة، وشوف الربح لكل صنف وللمخزون كله.",
   "stock/branches": "كمية كل صنف في كل فرع، ونقل البضاعة بين الفروع.",
   "stock/purchases": "سجّل بضاعة اشتريتها من مورّد: المخزون والتكلفة بيتحدّثوا لوحدهم.",
   "stock/parties": "العملاء اللي بيشتروا آجل والموردين، وكام عليهم أو ليهم.",
@@ -52,7 +54,7 @@ function Shell({ me }: { me: Me }) {
   const cur = NAV.find(x => x.k === sec)!; const key = `${sec}/${sub}`;
   const V: Record<string, React.ReactNode> = {
     "home/overview": <Overview go={go} />, "sales/orders": <Orders />, "sales/invoices": <SalesPanel />, "sales/analytics": <Dashboard />, "sales/reports": <ReportsPanel />,
-    "stock/items": <ItemsPanel />, "stock/branches": <StockPanel />, "stock/purchases": <PurchasesPanel />, "stock/parties": <PartiesPanel />,
+    "stock/items": <ItemsPanel />, "stock/pricing": <PricingPanel />, "stock/branches": <StockPanel />, "stock/purchases": <PurchasesPanel />, "stock/parties": <PartiesPanel />,
     "acc/statements": <Accounting />, "acc/treasury": <TreasuryPanel />, "acc/journal": <Journal />,
     "people/members": <Members meId={me.id} dev={me.role === "developer"} />, "people/insights": <Insights />,
     "settings/branches": <BranchesSettings />, "settings/areas": <AreasSettings />, "settings/delivery": <DeliverySettings />, "settings/system": <SystemSettings /> };

@@ -3,18 +3,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { ar } from "@/lib/supabase";
-export type CartItem = { id: number; name: string; category: string; price: number; qty: number };
-type C = { lines: CartItem[]; count: number; total: number; qty: (id: number) => number; add: (i: Omit<CartItem, "qty">, n?: number) => void; dec: (id: number) => void; clear: () => void };
-const Ctx = createContext<C>({ lines: [], count: 0, total: 0, qty: () => 0, add: () => {}, dec: () => {}, clear: () => {} });
+export type CartItem = { id: number; name: string; category: string; price: number; qty: number; g?: number };
+export type CartLine = CartItem & { key: string };
+type C = { lines: CartLine[]; count: number; total: number; qty: (id: number) => number; gcount: (id: number) => number; add: (i: Omit<CartItem, "qty">, n?: number) => void; dec: (key: number | string) => void; clear: () => void };
+const Ctx = createContext<C>({ lines: [], count: 0, total: 0, qty: () => 0, gcount: () => 0, add: () => {}, dec: () => {}, clear: () => {} });
 export const useCart = () => useContext(Ctx);
+const keyOf = (i: { id: number; g?: number }) => (i.g ? `${i.id}:${i.g}` : String(i.id));
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [m, setM] = useState<Record<number, CartItem>>({}); const [ready, setReady] = useState(false);
+  const [m, setM] = useState<Record<string, CartItem>>({}); const [ready, setReady] = useState(false);
   useEffect(() => { try { setM(JSON.parse(localStorage.getItem("cart") ?? "{}")); } catch { /* ignore */ } setReady(true); }, []);
   useEffect(() => { if (ready) try { localStorage.setItem("cart", JSON.stringify(m)); } catch { /* ignore */ } }, [m, ready]);
-  const v = useMemo<C>(() => { const lines = Object.values(m); return {
-    lines, count: lines.reduce((a, l) => a + l.qty, 0), total: lines.reduce((a, l) => a + l.qty * l.price, 0), qty: id => m[id]?.qty ?? 0,
-    add: (i, n = 1) => setM(o => ({ ...o, [i.id]: { ...i, qty: Math.min(50, (o[i.id]?.qty ?? 0) + n) } })),
-    dec: id => setM(o => { const q = (o[id]?.qty ?? 0) - 1; const n = { ...o }; if (q <= 0) delete n[id]; else n[id] = { ...n[id], qty: q }; return n; }),
+  const v = useMemo<C>(() => { const lines: CartLine[] = Object.entries(m).map(([key, l]) => ({ ...l, key })); return {
+    lines, count: lines.reduce((a, l) => a + l.qty, 0), total: lines.reduce((a, l) => a + l.qty * l.price, 0), qty: id => m[String(id)]?.qty ?? 0,
+    gcount: id => lines.filter(l => l.id === id && l.g).reduce((a, l) => a + l.qty, 0),
+    add: (i, n = 1) => setM(o => { const k = keyOf(i); const rest: any = { ...i }; delete rest.qty; delete rest.key; return { ...o, [k]: { ...rest, qty: Math.min(i.g ? 20 : 50, (o[k]?.qty ?? 0) + n) } as CartItem }; }),
+    dec: key => setM(o => { const k = String(key); const q = (o[k]?.qty ?? 0) - 1; const n = { ...o }; if (q <= 0) delete n[k]; else n[k] = { ...n[k], qty: q }; return n; }),
     clear: () => setM({}) }; }, [m]);
   return <Ctx.Provider value={v}>{children}</Ctx.Provider>;
 }
