@@ -12,7 +12,7 @@ export default function StockPanel() {
   const list = (items as any[]).filter(i => !i.base_item && (!q || i.name.includes(q) || i.category.includes(q)));
   return (
     <section>
-      <form onSubmit={move} className={card + " grid grid-cols-2 lg:grid-cols-5 gap-2 items-end"}><h3 className="font-black col-span-2 lg:col-span-5">نقل بين الفروع</h3>
+      <form onSubmit={move} className={card + " grid grid-cols-2 lg:grid-cols-5 gap-2 items-end"}><h3 className="font-bold col-span-2 lg:col-span-5">نقل بين الفروع</h3>
         <select value={t.item} onChange={x => setT({ ...t, item: x.target.value })}><option value="">الصنف</option>{(items as any[]).filter(i => !i.base_item).map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
         <select value={t.from} onChange={x => setT({ ...t, from: x.target.value })}><option value="">من فرع</option>{(br as any[]).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
         <select value={t.to} onChange={x => setT({ ...t, to: x.target.value })}><option value="">إلى فرع</option>{(br as any[]).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select>

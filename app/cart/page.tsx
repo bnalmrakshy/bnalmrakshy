@@ -29,21 +29,21 @@ export default function CartPage() {
     cart.clear(); setDone(r.data);
   }
   if (done) return (
-    <main className="mx-auto max-w-md px-5 pt-16 text-center"><div className="w-20 h-20 mx-auto rounded-full bg-espresso text-cream grid place-items-center text-4xl">✓</div>
-      <h1 className="mt-6 text-2xl font-black">وصلنا طلبك</h1><p className="mt-2 text-roast num">طلب #{ar(done.no)} · {ar(done.total)} ج{ds?.eta ? ` · حوالي ${ar(ds.eta)} دقيقة` : ""}</p>
-      <div className="mt-8 space-y-3"><Link href="/orders" className="block bg-espresso text-cream font-black py-4">تابع طلبك</Link><Link href="/menu" className="block border border-line py-3.5 font-bold">رجوع للمنيو</Link></div></main>);
+    <main className="mx-auto max-w-md px-5 pt-16 text-center"><div className="w-16 h-16 mx-auto rounded-lg bg-brand-soft text-brand grid place-items-center"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+      <h1 className="mt-6 text-2xl font-bold">وصلنا طلبك</h1><p className="mt-2 text-roast num">طلب #{ar(done.no)} · {ar(done.total)} ج{ds?.eta ? ` · حوالي ${ar(ds.eta)} دقيقة` : ""}</p>
+      <div className="mt-8 space-y-3"><Link href="/orders" className="block bg-espresso text-cream font-bold py-4">تابع طلبك</Link><Link href="/menu" className="block border border-line py-3.5 font-bold">رجوع للمنيو</Link></div></main>);
   if (cart.count === 0) return (
-    <main className="mx-auto max-w-md px-5 pt-16 text-center"><div className="w-20 h-20 mx-auto rounded-full bg-sand grid place-items-center" aria-hidden><Icon name="bag" size={34} /></div><h1 className="mt-6 text-2xl font-black">السلة فاضية</h1><p className="mt-2 text-roast">اختار من المنيو وضيف اللي يعجبك.</p><Link href="/menu" className="inline-block mt-6 bg-espresso text-cream font-black px-8 py-3.5">المنيو</Link></main>);
+    <main className="mx-auto max-w-md px-5 pt-16 text-center"><div className="w-20 h-20 mx-auto rounded-full bg-sand grid place-items-center" aria-hidden><Icon name="bag" size={34} /></div><h1 className="mt-6 text-2xl font-bold">السلة فاضية</h1><p className="mt-2 text-roast">اختار من المنيو وضيف اللي يعجبك.</p><Link href="/menu" className="inline-block mt-6 bg-espresso text-cream font-bold px-8 py-3.5">المنيو</Link></main>);
   const closed = ds && !ds.open; const can = authed && !closed && f.area && f.address.trim().length >= 5 && phoneOk && (!area || cart.total >= area.min_order);
   return (
     <main className="mx-auto max-w-lg lg:max-w-4xl px-5 lg:px-8 pt-5 pb-44 lg:grid lg:grid-cols-[1fr_22rem] lg:gap-8 lg:items-start">
-      <div><h1 className="text-2xl font-black">السلة</h1>
+      <div><h1 className="text-2xl font-bold">السلة</h1>
         <ul className="mt-4 space-y-3">{cart.lines.map(l => (
           <li key={l.key} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-card"><span className="flex-1 min-w-0"><span className="block font-bold leading-6 truncate">{l.name}{l.g ? <span className="mr-2 text-sm font-semibold text-brand">{KG(l.g)}</span> : null}</span><span className="block text-sm text-roast num">{ar(l.price * l.qty)} ج</span></span>
-            <div className="flex items-center gap-1 rounded-full bg-sand p-1" dir="ltr"><button onClick={() => cart.dec(l.key)} aria-label="نقص" className="w-8 h-8 rounded-full bg-white text-lg active:scale-90">−</button><span className="w-6 text-center font-black num">{ar(l.qty)}</span><button onClick={() => cart.add(l)} aria-label="زوّد" className="w-8 h-8 rounded-full bg-espresso text-cream text-lg active:scale-90">+</button></div></li>))}</ul>
+            <div className="flex items-center gap-1 rounded-full bg-sand p-1" dir="ltr"><button onClick={() => cart.dec(l.key)} aria-label="نقص" className="w-8 h-8 rounded-full bg-white text-lg active:scale-90">−</button><span className="w-6 text-center font-bold num">{ar(l.qty)}</span><button onClick={() => cart.add(l)} aria-label="زوّد" className="w-8 h-8 rounded-full bg-espresso text-cream text-lg active:scale-90">+</button></div></li>))}</ul>
         <Link href="/menu" className="inline-block mt-3 text-sm font-bold underline">+ ضيف أصناف</Link></div>
       <div className="mt-6 lg:mt-0 space-y-3">
-        <div className="rounded-2xl border border-line bg-white p-4 shadow-card space-y-3"><h2 className="font-black">التوصيل</h2>
+        <div className="rounded-2xl border border-line bg-white p-4 shadow-card space-y-3"><h2 className="font-bold">التوصيل</h2>
           {closed && <p className="rounded-xl bg-sand p-3 text-sm font-bold">التوصيل مقفول دلوقتي. بنوصّل من {ds.from} لـ {ds.to}.</p>}
           {authed === false && <p className="rounded-xl bg-sand p-3 text-sm leading-7">سجّل دخولك عشان تكمّل الطلب. <Link href="/login?next=/cart" className="underline font-bold">دخول</Link> · <Link href="/register" className="underline font-bold">حساب جديد</Link></p>}
           {areas && areas.length === 0 ? <p className="text-sm text-roast">التوصيل لسه مش متاح لأي منطقة.</p> : <>
@@ -56,8 +56,8 @@ export default function CartPage() {
               <textarea rows={3} maxLength={500} placeholder="اكتب أي تفاصيل عن طلبك أو عن التوصيل" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} className="mt-1.5 w-full rounded-lg border border-line bg-white p-3 font-normal leading-7" />
               <span className="mt-1.5 flex flex-wrap gap-1.5">{QUICK.map(t => <button type="button" key={t} onClick={() => addQuick(t)} className="px-3 py-1.5 rounded-lg border border-line bg-white text-xs font-semibold text-roast hover:border-brand active:scale-95 transition">+ {t}</button>)}</span></label></>}</div>
         <div className="rounded-2xl border border-line bg-white p-4 shadow-card text-sm space-y-1.5"><p className="flex justify-between"><span>الأصناف</span><b className="num">{ar(cart.total)} ج</b></p><p className="flex justify-between"><span>التوصيل</span><b className="num">{area ? `${ar(fee)} ج` : "—"}</b></p>
-          <p className="flex justify-between text-lg font-black pt-2 border-t border-line"><span>الإجمالي</span><span className="num">{ar(total)} ج</span></p><p className="text-xs text-roast">الدفع عند الاستلام (كاش أو فيزا أو إنستاباي).{ds?.eta ? ` الوقت المتوقع ${ar(ds.eta)} دقيقة.` : ""}{area?.min_order ? ` أقل طلب ${ar(area.min_order)} ج.` : ""}</p></div>
+          <p className="flex justify-between text-lg font-bold pt-2 border-t border-line"><span>الإجمالي</span><span className="num">{ar(total)} ج</span></p><p className="text-xs text-roast">الدفع عند الاستلام (كاش أو فيزا أو إنستاباي).{ds?.eta ? ` الوقت المتوقع ${ar(ds.eta)} دقيقة.` : ""}{area?.min_order ? ` أقل طلب ${ar(area.min_order)} ج.` : ""}</p></div>
         {msg && <p role="alert" className="text-caramel font-bold text-sm">{msg}</p>}</div>
-      <div className="fixed bottom-[76px] lg:bottom-4 inset-x-0 z-30 px-5"><div className="mx-auto max-w-lg lg:max-w-4xl"><button disabled={busy || !can} onClick={send} className="w-full bg-espresso text-cream font-black py-4 shadow-lg disabled:opacity-40">{busy ? "لحظة..." : `أكّد الطلب · ${ar(total)} ج`}</button></div></div>
+      <div className="fixed bottom-[76px] lg:bottom-4 inset-x-0 z-30 px-5"><div className="mx-auto max-w-lg lg:max-w-4xl"><button disabled={busy || !can} onClick={send} className="w-full bg-espresso text-cream font-bold py-4 shadow-lg disabled:opacity-40">{busy ? "لحظة..." : `أكّد الطلب · ${ar(total)} ج`}</button></div></div>
     </main>);
 }

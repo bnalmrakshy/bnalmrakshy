@@ -43,7 +43,7 @@ export default function MembersAdmin({ meId, dev }: { meId: string; dev: boolean
   return (
     <div>
       
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">{stats.map(([l, n]) => <div key={l}><div className="text-2xl font-black num">{n == null ? "–" : ar(n)}</div><div className="text-xs text-roast/70">{l}</div></div>)}</div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-6">{stats.map(([l, n]) => <div key={l}><div className="text-2xl font-bold num">{n == null ? "–" : ar(n)}</div><div className="text-xs text-roast/70">{l}</div></div>)}</div>
       <div className="flex gap-1 mt-8 overflow-x-auto">{T.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`px-4 py-2 font-bold border-b-2 whitespace-nowrap ${tab === k ? "border-brass" : "border-transparent text-roast/60"}`}>{l}</button>)}</div>
       {msg && <p role="status" className="mt-4 text-caramel font-semibold">{msg}</p>}
       {tab === "menu" && <MenuAdmin />}
@@ -53,7 +53,7 @@ export default function MembersAdmin({ meId, dev }: { meId: string; dev: boolean
           <select className={inp} value={roleF} onChange={e => setRoleF(e.target.value)}><option value="">كل الأدوار</option><option value="member">أعضاء</option><option value="staff">موظفين</option><option value="admin">أدمن</option></select>
           <select className={inp} value={statF} onChange={e => setStatF(e.target.value)}><option value="">كل الحالات</option><option value="act">نشط</option><option value="sus">موقوف</option></select>
           <select className={inp} value={sort} onChange={e => setSort(e.target.value)}><option value="created_at">الأحدث</option><option value="points">النقاط</option><option value="visits">الزيارات</option></select></form>
-        {orph.length > 0 && <div className="mt-6 rounded-2xl border border-caramel p-4"><p className="font-black">حسابات ناقصة (من غير بروفايل)</p><p className="text-xs text-roast/70 mt-1">دي حسابات اتعملت وبقى ليها يوزر محجوز. احذفها عشان اليوزر يتحرر.</p>
+        {orph.length > 0 && <div className="mt-6 rounded-2xl border border-caramel p-4"><p className="font-bold">حسابات ناقصة (من غير بروفايل)</p><p className="text-xs text-roast/70 mt-1">دي حسابات اتعملت وبقى ليها يوزر محجوز. احذفها عشان اليوزر يتحرر.</p>
           {orph.map(o => <div key={o.id} className="flex items-center justify-between gap-3 mt-3 text-sm"><span dir="ltr" className="truncate">{o.email}</span>
             <button onClick={async () => { if (!confirm("حذف الحساب ده نهائيًا؟")) return; const r = await sb.rpc("admin_delete_user", { uid: o.id }); if (r.error) setMsg("فشل الحذف: " + r.error.message); else { setMsg("اتحذف."); loadOrph(); loadStats(); } }} className="underline text-caramel font-bold shrink-0">حذف</button></div>)}</div>}
         {ms === null ? <p className="mt-6 text-roast/60">بنحمّل...</p> : shown.length === 0 ? <p className="mt-6">مفيش نتائج.</p> :
@@ -81,7 +81,7 @@ export default function MembersAdmin({ meId, dev }: { meId: string; dev: boolean
         <button className="bg-espresso text-cream font-bold px-6 py-3">حفظ</button></form>}
       {modal && <div className="fixed inset-0 z-50 bg-espresso/70 grid place-items-center p-6" role="dialog" aria-modal>
         <form onSubmit={submitModal} className="bg-cream p-6 w-full max-w-sm space-y-4">
-          <h2 className="text-xl font-black">{modal.k === "pw" ? "باسورد جديد" : "تأكيد الحذف"} لـ {modal.m.display_name}</h2>
+          <h2 className="text-xl font-bold">{modal.k === "pw" ? "باسورد جديد" : "تأكيد الحذف"} لـ {modal.m.display_name}</h2>
           {modal.k === "pw" ? <>
             <PasswordInput autoComplete="new-password" className={inp + " w-full"} placeholder="الباسورد الجديد" value={p1} onChange={e => setP1(e.target.value)} />
             <PasswordInput autoComplete="new-password" className={inp + " w-full"} placeholder="تأكيد الباسورد" value={p2} onChange={e => setP2(e.target.value)} /></>

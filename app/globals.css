@@ -2,7 +2,14 @@
 html { background:#F8F4EE; color:#24150D; -webkit-tap-highlight-color:transparent; }
 body { overflow-x:hidden; padding-bottom:calc(84px + env(safe-area-inset-bottom)); overscroll-behavior-y:none; }
 @media (min-width:1024px){ body{padding-bottom:0} }
-h1, h2, .font-display { font-family: var(--font-display), var(--font-body), system-ui, sans-serif; letter-spacing:0; }
+html { font-size:16px; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; font-feature-settings:"kern","liga","calt"; }
+body { line-height:1.75; font-weight:400; }
+h1, h2, h3, h4 { font-weight:700; line-height:1.35; letter-spacing:0; text-wrap:balance; }
+h1 { font-weight:700; } h3, h4 { font-weight:600; }
+p, li { text-wrap:pretty; }
+b, strong, th { font-weight:600; }
+::selection { background:#F3E7DA; color:#24150D; }
+.num, .font-display { font-variant-numeric:tabular-nums lining-nums; }
 .num { font-variant-numeric:tabular-nums; }
 .grain { background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px); background-size:5px 5px; }
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
@@ -21,11 +28,11 @@ input[type=checkbox], input[type=radio] { accent-color:#5C3317; width:1.1rem; he
 @keyframes hero-in { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none } }
 .hero-in > * { animation: hero-in .6s cubic-bezier(.2,.7,.2,1) both; }
 .hero-in > *:nth-child(2) { animation-delay:.08s } .hero-in > *:nth-child(3) { animation-delay:.16s } .hero-in > *:nth-child(4) { animation-delay:.24s }
-@keyframes ticket-in { from { opacity:0; transform:translateY(14px) rotate(-1.2deg) } to { opacity:1; transform:rotate(-1.2deg) } }
-.ticket { animation: ticket-in .7s .25s cubic-bezier(.2,.7,.2,1) both; transform:rotate(-1.2deg); }
+@keyframes ticket-in { from { opacity:0; transform:translateY(10px) } to { opacity:1; transform:none } }
+.ticket { animation: ticket-in .6s .2s cubic-bezier(.2,.7,.2,1) both; }
 .live-dot { width:8px; height:8px; border-radius:9999px; background:#2f9e5b; box-shadow:0 0 0 0 rgba(47,158,91,.5); animation:pulse-dot 1.8s infinite; }
 @keyframes pulse-dot { 70% { box-shadow:0 0 0 8px rgba(47,158,91,0) } 100% { box-shadow:0 0 0 0 rgba(47,158,91,0) } }
-@media (prefers-reduced-motion: reduce){ .hero-in > *, .ticket { animation:none } .ticket { transform:none } .live-dot{animation:none} }
+@media (prefers-reduced-motion: reduce){ .hero-in > *, .ticket { animation:none } .live-dot{animation:none} }
 
 /* موبايل: الحقول تتقلّص جوه الصفوف بدل ما تكسّرها، والنوافذ ماتزيدش عن الشاشة، والكلام الطويل بيلف */
 input, select, textarea { min-width:0; max-width:100%; }

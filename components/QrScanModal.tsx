@@ -30,7 +30,7 @@ export default function QrScanModal({ title, hint, onResult, onClose }: { title:
   return (
     <div className="fixed inset-0 z-50 bg-espresso/80 grid place-items-center p-5" role="dialog" aria-modal>
       <div className="bg-white rounded-3xl p-5 w-full max-w-sm text-center">
-        <h2 className="text-xl font-black">{title}</h2>{hint && <p className="mt-1 text-sm text-roast">{hint}</p>}
+        <h2 className="text-xl font-bold">{title}</h2>{hint && <p className="mt-1 text-sm text-roast">{hint}</p>}
         {err ? <p role="alert" className="mt-6 leading-8 text-caramel font-bold">{err}</p> : (
           <div className="relative mt-4 aspect-square overflow-hidden rounded-2xl bg-black"><video ref={v} playsInline muted className="w-full h-full object-cover" />
             {ready && <div className="absolute inset-8 border-2 border-brass/90 rounded-xl pointer-events-none" />}{!ready && <p className="absolute inset-0 grid place-items-center text-white/70">بنفتح الكاميرا...</p>}</div>)}

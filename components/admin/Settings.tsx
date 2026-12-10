@@ -15,7 +15,7 @@ export function BranchesSettings() {
         <label>خط العرض<input className="w-full" dir="ltr" value={v(r, "lat")} onChange={x => set(r, "lat", x.target.value)} /></label><label>خط الطول<input className="w-full" dir="ltr" value={v(r, "lng")} onChange={x => set(r, "lng", x.target.value)} /></label>
         <label className="sm:col-span-2">رابط الخريطة<input className="w-full" dir="ltr" value={v(r, "maps_url") ?? ""} onChange={x => set(r, "maps_url", x.target.value)} /></label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={v(r, "active")} onChange={x => set(r, "active", x.target.checked)} />شغّال</label><button onClick={() => save(r)} className={btn}>حفظ</button></div>))}
-      <form onSubmit={add} className={card + " grid sm:grid-cols-2 gap-2 text-sm"}><h3 className="font-black sm:col-span-2">فرع جديد</h3>
+      <form onSubmit={add} className={card + " grid sm:grid-cols-2 gap-2 text-sm"}><h3 className="font-bold sm:col-span-2">فرع جديد</h3>
         <input placeholder="الاسم" value={nw.name} onChange={x => setNw({ ...nw, name: x.target.value })} /><input placeholder="العنوان" value={nw.address} onChange={x => setNw({ ...nw, address: x.target.value })} />
         <input placeholder="خط العرض 30.14" dir="ltr" value={nw.lat} onChange={x => setNw({ ...nw, lat: x.target.value })} /><input placeholder="خط الطول 31.72" dir="ltr" value={nw.lng} onChange={x => setNw({ ...nw, lng: x.target.value })} />
         <input className="sm:col-span-2" placeholder="رابط الخريطة" dir="ltr" value={nw.maps} onChange={x => setNw({ ...nw, maps: x.target.value })} /><button className={btn + " sm:col-span-2"}>إضافة فرع</button></form><Msg t={msg} /></section>);
@@ -48,8 +48,8 @@ export function SystemSettings() {
   async function radius(e: React.FormEvent) { e.preventDefault(); const r = await sb.rpc("admin_set_radius", { p_km: +km }); setMsg(r.error ? "تعذّر الحفظ (١ لـ ٥٠ كم)." : "اتحفظ."); reload(); }
   return (
     <section className="grid lg:grid-cols-2 gap-4">
-      <div className={card}><h3 className="font-black">نسخة احتياطية</h3><p className="text-sm text-roast mt-1 leading-7">حمّل نسخة كاملة من بيانات المحل (JSON). اعملها بانتظام.</p><button onClick={backup} className={btn + " mt-3"}>تحميل نسخة احتياطية</button></div>
-      <form onSubmit={radius} className={card}><h3 className="font-black">نطاق التوصيل بالمسافة</h3><p className="text-sm text-roast mt-1">الحالي: {s ? `${s.delivery_radius_km} كم` : "..."} (بيستخدم في تحليلات العملاء)</p><div className="mt-3 flex gap-2"><input type="number" step="0.5" min={1} max={50} placeholder="كم" value={km} onChange={e => setKm(e.target.value)} /><button className={btn}>حفظ</button></div></form>
+      <div className={card}><h3 className="font-bold">نسخة احتياطية</h3><p className="text-sm text-roast mt-1 leading-7">حمّل نسخة كاملة من بيانات المحل (JSON). اعملها بانتظام.</p><button onClick={backup} className={btn + " mt-3"}>تحميل نسخة احتياطية</button></div>
+      <form onSubmit={radius} className={card}><h3 className="font-bold">نطاق التوصيل بالمسافة</h3><p className="text-sm text-roast mt-1">الحالي: {s ? `${s.delivery_radius_km} كم` : "..."} (بيستخدم في تحليلات العملاء)</p><div className="mt-3 flex gap-2"><input type="number" step="0.5" min={1} max={50} placeholder="كم" value={km} onChange={e => setKm(e.target.value)} /><button className={btn}>حفظ</button></div></form>
       <div className={card + " lg:col-span-2 text-sm text-roast leading-7"}>نظام النقاط: كل {s?.points_per_egp ?? 10} نقط = ١ جنيه. {s?.accounting_locked_until ? `الحسابات مقفولة حتى ${s.accounting_locked_until}.` : "مفيش فترة محاسبية مقفولة."}</div><Msg t={msg} /></section>);
 }
 
@@ -59,7 +59,7 @@ export function DeliverySettings() {
   async function save(e: React.FormEvent) { e.preventDefault(); const r = await sb.rpc("admin_set_delivery", { p_open: f.open, p_from: f.from, p_to: f.to, p_eta: +f.eta }); setMsg(r.error ? "تعذّر الحفظ (الوقت المتوقع من ٥ لـ ٢٤٠ دقيقة)." : "اتحفظت إعدادات التوصيل."); reload(); }
   if (!f) return <p className="text-roast">بنحمّل...</p>;
   return (
-    <form onSubmit={save} className={card + " max-w-md space-y-4"}><h3 className="font-black">ساعات التوصيل</h3>
+    <form onSubmit={save} className={card + " max-w-md space-y-4"}><h3 className="font-bold">ساعات التوصيل</h3>
       <label className="flex items-center gap-3 font-bold"><input type="checkbox" checked={f.open} onChange={e => setF({ ...f, open: e.target.checked })} />استقبال طلبات التوصيل شغّال</label>
       <div className="grid grid-cols-2 gap-3"><label className="text-sm">من<input type="time" className="w-full" value={f.from} onChange={e => setF({ ...f, from: e.target.value })} /></label><label className="text-sm">إلى<input type="time" className="w-full" value={f.to} onChange={e => setF({ ...f, to: e.target.value })} /></label></div>
       <label className="block text-sm">الوقت المتوقع للتوصيل (دقيقة)<input type="number" min={5} max={240} className="w-full" value={f.eta} onChange={e => setF({ ...f, eta: e.target.value })} /></label>
